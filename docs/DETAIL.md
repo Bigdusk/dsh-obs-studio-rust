@@ -1,10 +1,11 @@
 # 一键打开 OBS
 
-在 DeepSeek Harness 侧边栏的“设置”上方增加一个带 OBS 屏幕录制图标的「打开 OBS」按钮。点击即可启动插件**内置**的 OBS-Studio-Rust 1.1.1；如果 OBS 已经运行，则恢复并尝试把已有窗口切到前台。无需外部 OBS 安装。
+在 DeepSeek Harness 侧边栏的“设置”上方增加一个带 OBS 屏幕录制图标的「打开 OBS」按钮。点击即可启动插件**内置**的 OBS-Studio-Rust 1.1.1；如果 OBS 已经运行，则恢复并尝试把已有窗口切到前台。无需外部 OBS 安装，也无需 PowerShell、.NET、Python、单独安装的 Node 或 VC++ 运行库。
 
 ## 功能
 
 - **内置 OBS 运行时**：`runtime/obs-studio-rust/` 内含完整 Windows x64 运行文件（约 519 MiB，仅省略 PDB 调试符号）。默认路径通过 `import.meta.url` 相对插件自身解析，因此克隆到任何可写目录都可用。
+- **零额外环境**：`helper/obs-window-helper.exe` 是随插件分发的静态链接 Win32 小工具，完成窗口枚举、响应检查、恢复与聚焦；仅依赖 Windows 系统 DLL，不需要 PowerShell 或其它脚本运行时。
 - **首启自动拼装 CEF**：`core/obs-browser/libcef.dll` 被无损拆成 3 个小于 100 MB 的分块（GitHub 单文件上限）；首次启动时原子拼回原文件、校验完整 SHA-256 并写入标记。损坏或不完整会返回 `runtime-integrity`，不启动且不留下半成品 DLL。后续启动只做快速检查。
 - **复用已运行实例**：点击前查找 `obs64.exe` 窗口（含隐藏到托盘的窗口），优先响应正常的窗口并恢复/尝试聚焦，不再启动第二个实例。
 - **等待窗口就绪**：最多等待 20 秒，直到主窗口真正出现才返回成功；若进程仍存活但窗口没有出现，返回 `window-timeout`，不会把仅有进程当作成功。
@@ -15,7 +16,7 @@
 
 ## 配置
 
-通常不需要改任何路径：`cordis.patch.yml` 只需保留默认参数。可选字段：
+默认无需任何配置：`cordis.patch.yml` 只插入一行 Host，不包含路径或开关。需要排查或改用外部 OBS 时才在 `config` 里使用以下可选字段：
 
 - `executable`：覆盖内置 OBS 路径，填写外部 `obs64.exe` 的绝对路径。
 - `workingDirectory`：与 `executable` 对应的 `bin/64bit` 目录（便携模式以 `../..` 为根）。
@@ -30,5 +31,6 @@
 - 按 `obs64.exe` 进程名查找已有实例，所以其它安装位置的 OBS 也会被识别和尝试聚焦。
 - 首次点击需拼装 CEF 并哈希校验（本机实测整次打开约 12 秒）；之后启动/聚焦约 1 秒。最多再等 OBS 主窗口出现 20 秒；客户端请求 60 秒超时。
 - 同一 Host 内重复点击共用 in-flight 请求；不同 DSH Host 之间用 Windows 命名管道独占监听锁。持锁进程退出/崩溃时命名空间由系统自动释放。
+- 窗口操作依赖内置 Win32 助手；若其缺失或输出异常会报错，不会在不确定是否已有 OBS 时再启动第二个。
 - 仓库约 519 MiB 运行文件；必须完整克隆。运行文件来自 OBS-Studio-Rust（GPL-2.0），见 `runtime/obs-studio-rust/COPYING`；对应源码为 obs-rust/obs-studio@44280162。
 - 点击只负责启动或唤起 OBS，不操作 OBS 的录制、推流、场景或任何内部设置。

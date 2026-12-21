@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHash, randomUUID } from 'node:crypto'
 import { EventEmitter } from 'node:events'
+import { existsSync, readFileSync } from 'node:fs'
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import net from 'node:net'
 import { tmpdir } from 'node:os'
@@ -8,7 +9,7 @@ import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { apply, createOpenObsHandler } from '../index.js'
 import {
-  createObsLauncher, DEFAULT_EXECUTABLE, ensureBundledRuntime, normalizeConfig, OPEN_OBS_PATH, parseProbeOutput, scrubEnvironment,
+  createObsLauncher, DEFAULT_EXECUTABLE, ensureBundledRuntime, normalizeConfig, OPEN_OBS_PATH, parseProbeOutput, scrubEnvironment, WINDOW_HELPER_PATH,
 } from '../lib/launcher.js'
 
 const testLockName = `\\\\.\\pipe\\dsh-obs-studio-rust-test-${process.pid}-${randomUUID()}`
@@ -109,6 +110,20 @@ test('normalizes optional config with an OpenGL-safe default', () => {
     args: ['--allow-opengl', '--multi'],
     fallbackExecutables: [],
   })
+})
+
+test('ships a static native window helper instead of depending on PowerShell', () => {
+  assert.ok(existsSync(WINDOW_HELPER_PATH), 'helper binary must be present')
+  assert.ok(existsSync(new URL('../helper/obs-window-helper.c', import.meta.url)), 'helper source must be included')
+  const launcherSource = readFileSync(new URL('../lib/launcher.js', import.meta.url), 'utf8')
+  assert.equal(/execFile\(['"]powershell|-EncodedCommand|Add-Type\s+-TypeDefinition/i.test(launcherSource), false)
+  assert.match(launcherSource, /WINDOW_HELPER_PATH/)
+  const helperSource = readFileSync(new URL('../helper/obs-window-helper.c', import.meta.url), 'utf8')
+  assert.match(helperSource, /EnumWindows/)
+  assert.match(helperSource, /SendMessageTimeoutW/)
+  const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+  assert.ok(manifest.files.includes('helper'))
+  assert.ok(manifest.files.includes('runtime'))
 })
 
 async function fakeChunkedRuntime(overrides = {}) {
@@ -249,6 +264,9 @@ test('starts once, waits until a window exists, then reuses the running window',
   })
   assert.equal(child.unrefCalled, true)
   assert.equal(probe.calls.length, 4, 'initial probe, two starting polls, and one focused poll')
+  assert.equal(probe.calls[0][0], WINDOW_HELPER_PATH, 'window probe uses the bundled native helper, not PowerShell')
+  assert.deepEqual(probe.calls[0][1], [])
+  assert.match(WINDOW_HELPER_PATH, /[\\/]helper[\\/]obs-window-helper\.exe$/)
   assert.ok(clock.elapsed() >= 500, 'must keep waiting while the window is not visible yet')
 
   probe.queue.push('focused:555\n')
@@ -414,7 +432,7 @@ test('reports a timeout instead of claiming success when no window appears', asy
 })
 
 test('probe failures fail closed instead of risking a duplicate launch', async () => {
-  const probeError = Object.assign(new Error('powershell failed'), { code: 1 })
+  const probeError = Object.assign(new Error('window helper failed'), { code: 1 })
   const probe = probeSequence([probeError])
   const clock = manualClock()
   let spawns = 0
@@ -430,7 +448,7 @@ test('probe failures fail closed instead of risking a duplicate launch', async (
   const result = await launcher.open()
   assert.equal(result.ok, false)
   assert.equal(result.code, 'probe-failed')
-  assert.match(result.message, /powershell failed/)
+  assert.match(result.message, /window helper failed/)
   assert.equal(spawns, 0)
 })
 

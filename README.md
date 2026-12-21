@@ -7,6 +7,7 @@ A self-contained Windows launcher plugin for [DeepSeek Harness](https://github.c
 ## 功能
 
 - **自带完整 OBS 运行时**：仓库内置 OBS-Studio-Rust 1.1.1 的 Windows x64 运行文件（约 519 MiB，省略 515 MiB 调试符号）。路径相对插件自身解析，克隆到任意目录都可用；不需要外部 OBS 安装目录。
+- **零额外环境**：窗口探测/恢复/聚焦/无响应判断由随插件提供的静态链接原生助手 `helper/obs-window-helper.exe` 完成。不需要 PowerShell、.NET、Python、单独安装的 Node、VC++ 运行库或其它工具；运行时只使用 DSH 自带 Node 内置模块与 Windows API。
 - **首启自动拼装 CEF**：为满足 GitHub 单文件 100 MB 限制，`libcef.dll` 无损拆为 3 个 90 MB 以内的分块；首次点击时由插件原子拼回并校验完整 SHA-256，失败会明确报错且不留下半成品。
 - **一键启动 / 复用窗口**：没有 OBS 时启动内置 `obs64.exe`，最多等待 20 秒直到主窗口真正出现才显示「OBS 已启动」；已有实例（包括隐藏到托盘的窗口）会被恢复并尝试切到前台。
 - **不误报成功**：启动后轮询窗口状态；超时返回 `window-timeout`，不会把“进程还活着”当成成功。错误提示保留 8 秒，成功提示保留 4 秒。
@@ -21,8 +22,7 @@ A self-contained Windows launcher plugin for [DeepSeek Harness](https://github.c
 
 - Windows 10/11 64 位
 - DeepSeek Harness，已验证版本：`0.3.0-rc.4`（Desktop / Web 的 `sidebar.footer.action` 槽位与 Host `webServer`）
-- Host 进程里可运行 Windows PowerShell（用于枚举 OBS 窗口、恢复窗口和检查无响应状态）
-- 不再需要另外安装 OBS-Studio-Rust；OBS 运行文件已在仓库的 `runtime/obs-studio-rust/` 中
+- **不需要**另装 OBS-Studio-Rust、PowerShell、.NET、Python、Node 或 VC++ 运行库：OBS 运行时和原生窗口助手都已随插件提供
 
 当前未在其它 DSH 版本、Windows 版本或 Node 运行时上验证过。
 
@@ -34,16 +34,12 @@ A self-contained Windows launcher plugin for [DeepSeek Harness](https://github.c
    git clone https://github.com/Bigdusk/dsh-obs-studio-rust.git
    ```
 
-2. 无需修改路径配置：默认执行文件就是相对插件解析的 `runtime/obs-studio-rust/bin/64bit/obs64.exe`。仓库 [`cordis.patch.yml`](cordis.patch.yml) 只保留默认参数：
+2. **无需修改任何配置**：默认执行文件就是相对插件解析的 `runtime/obs-studio-rust/bin/64bit/obs64.exe`，默认参数已内置。仓库 [`cordis.patch.yml`](cordis.patch.yml) 只需插入 Host 行，不包含任何路径或开关：
 
    ```yaml
    - insert:
        - id: obs-studio-rust
          name: '@local/obs-studio-rust'
-         config:
-           fallbackExecutables: []
-           args:
-             - '--allow-opengl'
    ```
 
 3. 在 DSH 的插件页面添加这个本地目录，或让 Agent 调用 `plugin_manager` 的 `install_bundle`（绝对路径 `...\dsh-obs-studio-rust`）。启用后即可在侧边栏看到「打开 OBS」。
@@ -70,7 +66,7 @@ A self-contained Windows launcher plugin for [DeepSeek Harness](https://github.c
 - Client 半部通过 `ctx.slots.inject('sidebar.footer.action', ...)` 注册 id 为 `open-obs` 的按钮；所有样式在组件内注入，只引用宿主主题令牌与侧边栏尺寸变量。
 - Host 半部在 `webServer` 上注册命名路由 `POST /obs-studio-rust/open`，`auth: 'required'`，并检查 `peer.principal.kind === 'owner'`。
 - 默认 `executable` 通过 `import.meta.url` 解析为插件自身目录下的 `runtime/obs-studio-rust/bin/64bit/obs64.exe`，与克隆位置、用户名和外部 OBS 安装无关。
-- 窗口探测/聚焦由占位 PowerShell 脚本完成，脚本只输出 `none`、`starting:<pid>`、`focused:<pid>`、`running:<pid>` 或 `unresponsive:<pid>`。它同时枚举隐藏窗口，优先选择响应正常的 OBS 窗口。
+- 窗口探测/聚焦由随插件分发的静态 Win32 助手 `helper/obs-window-helper.exe` 完成；它的源码 `helper/obs-window-helper.c` 与构建说明在同一目录。助手只输出 `none`、`starting:<pid>`、`focused:<pid>`、`running:<pid>` 或 `unresponsive:<pid>`；同时枚举隐藏窗口，优先选择响应正常的 OBS 窗口并尝试恢复/聚焦。
 - 当 OBS 已存在时只恢复/聚焦；不存在时用 `spawn(..., { detached: true, stdio: 'ignore', windowsHide: false })` 启动，避免 Shell 注入并确保 GUI 窗口可见。
 - `.footerActions` 与插件根之间有 `[data-slot]`、`[data-slot-item]` 两层 `display:contents` 包裹；用 `div:has(> [data-slot='sidebar.footer.action'] > [data-slot-item] > .obs-open-root)` 精确选中真正的 flex 父级并改为纵向排列。
 
@@ -82,7 +78,7 @@ A self-contained Windows launcher plugin for [DeepSeek Harness](https://github.c
 | OBS 已有进程但无响应 | 提示 `unresponsive`，不关闭/强杀/自动重启；新启动窗口首次无响应会再确认一次 |
 | 启动 20 秒内没有窗口 | 返回 `window-timeout`，不误报成功，也不终止仍存活的 OBS |
 | 主路径丢失/想用外部 OBS | 按顺序尝试 `fallbackExecutables`；全部失败给出明确错误 |
-| PowerShell 探测失败/输出异常 | 直接报错，不在无法确认是否已有 OBS 时再启动第二个 |
+| 窗口助手探测失败/输出异常 | 直接报错，不在无法确认是否已有 OBS 时再启动第二个 |
 | 同时点击 | 同 Host 共用一个操作；跨 Host 由 Windows 命名管道互斥，另一个点击返回「OBS 正在启动…」 |
 | 插件 Host 未加载 | 客户端把 404/405 显示为「OBS 插件服务不可用，请在插件页面重新启用」 |
 | 客户端请求悬挂 | 60 秒后 abort，恢复按钮可点击并提示超时；错误不会无限停留 |
@@ -97,6 +93,8 @@ A self-contained Windows launcher plugin for [DeepSeek Harness](https://github.c
 index.js                Host 插件：注册所有者路由
 client.js               Client 插件：侧边栏按钮、状态、样式、本地化
 lib/launcher.js         启动、窗口探测、环境清洗、命名管道锁、内置运行时拼装/校验
+helper/obs-window-helper.c   原生 Win32 窗口探测/聚焦助手源码
+helper/obs-window-helper.exe 静态链接、随插件分发的助手（无 VC++ 运行库依赖）
 cordis.patch.yml        Bundle 补丁与默认参数
 package.json            DSH bundle / client / locale / icon 声明
 locale/                 插件管理器显示用的中英文元数据
@@ -114,7 +112,7 @@ npm test
 node --test test/*.test.mjs
 ```
 
-测试使用 Node 内置 `node:test`，无第三方依赖。当前共 **24 项**测试，覆盖配置归一化、环境清洗、窗口等待/复用、无响应判定与确认、超时、fallback、PowerShell 探测失败、Windows 命名管道跨进程锁、CEF 分块拼装/哈希校验/损坏失败闭环，以及 owner-only 路由处理。
+测试使用 Node 内置 `node:test`，无第三方依赖。当前共 **25 项**测试，覆盖配置归一化、环境清洗、窗口等待/复用、无响应判定与确认、超时、fallback、原生窗口助手与无 PowerShell 依赖、Windows 命名管道跨进程锁、CEF 分块拼装/哈希校验/损坏失败闭环，以及 owner-only 路由处理。
 
 真实启动验证包括：在没有外部 OBS 目录的情况下，从内置运行时的 CEF 分块重新拼装（哈希与 `runtime-manifest.json` 一致）并启动 OBS；主窗口可见且只有一个 `obs64`；再次点击聚焦同一实例；隐藏到托盘可恢复。由于交互界面在 DSH 页面里，当前维护环境未执行“认证页面真实点击 + 截图”的端到端验收；这属于已知验证边界。
 

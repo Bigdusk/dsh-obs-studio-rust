@@ -1,17 +1,10 @@
 # DSH bundle patch: one Host row for the owner-only launch endpoint. The
 # package's ./client export provides the sidebar button.
 #
-# The default path is resolved relative to this package:
-#   runtime/obs-studio-rust/bin/64bit/obs64.exe
-# Set executable / workingDirectory below only to override it with an external OBS.
+# Zero setup: the OBS runtime and the native window helper are bundled, and the
+# default executable path is resolved relative to this package. Optional
+# overrides (executable, workingDirectory, fallbackExecutables, args) can be
+# added under `config`; see README.md.
 - insert:
     - id: obs-studio-rust
       name: '@local/obs-studio-rust'
-      config:
-        # Optional recovery executables, tried only when the primary executable
-        # or its working directory is missing. Use absolute paths.
-        fallbackExecutables: []
-        # RX 580 / similar D3D11-incompatible systems: keep --allow-opengl and
-        # select the OpenGL renderer in OBS. Remove/replace for other systems.
-        args:
-          - '--allow-opengl'
