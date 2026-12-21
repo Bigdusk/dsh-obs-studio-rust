@@ -1,10 +1,15 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { EventEmitter } from 'node:events'
+import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import net from 'node:net'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { apply, createOpenObsHandler } from '../index.js'
-import { createObsLauncher, normalizeConfig, OPEN_OBS_PATH, parseProbeOutput, scrubEnvironment } from '../lib/launcher.js'
+import {
+  createObsLauncher, DEFAULT_EXECUTABLE, ensureBundledRuntime, normalizeConfig, OPEN_OBS_PATH, parseProbeOutput, scrubEnvironment,
+} from '../lib/launcher.js'
 
 const testLockName = `\\\\.\\pipe\\dsh-obs-studio-rust-test-${process.pid}-${randomUUID()}`
 
@@ -88,12 +93,12 @@ async function pipeIsFree(name) {
 }
 
 test('normalizes optional config with an OpenGL-safe default', () => {
-  assert.deepEqual(normalizeConfig(undefined), {
-    executable: '',
-    workingDirectory: '',
-    args: ['--allow-opengl'],
-    fallbackExecutables: [],
-  })
+  const defaults = normalizeConfig(undefined)
+  assert.equal(defaults.executable, DEFAULT_EXECUTABLE)
+  assert.equal(defaults.workingDirectory, dirname(DEFAULT_EXECUTABLE))
+  assert.match(defaults.executable, /[\\/]runtime[\\/]obs-studio-rust[\\/]bin[\\/]64bit[\\/]obs64\.exe$/)
+  assert.deepEqual(defaults.args, ['--allow-opengl'])
+  assert.deepEqual(defaults.fallbackExecutables, [])
   assert.deepEqual(normalizeConfig({
     executable: 'D:/obs/obs64.exe',
     workingDirectory: 'D:/obs',
@@ -104,6 +109,71 @@ test('normalizes optional config with an OpenGL-safe default', () => {
     args: ['--allow-opengl', '--multi'],
     fallbackExecutables: [],
   })
+})
+
+async function fakeChunkedRuntime(overrides = {}) {
+  const root = await mkdtemp(join(tmpdir(), 'dsh-obs-runtime-test-'))
+  const chunks = [Buffer.from('first-chunk-data-'.repeat(120)), Buffer.from('second-chunk-'.repeat(90)), Buffer.from('third-'.repeat(30))]
+  const file = 'core/obs-browser/libcef.dll'
+  const target = join(root, file)
+  const complete = Buffer.concat(chunks)
+  await mkdir(dirname(target), { recursive: true })
+  for (const [index, chunk] of chunks.entries()) {
+    const path = `core/obs-browser/libcef.dll.part${String(index + 1).padStart(3, '0')}`
+    await writeFile(join(root, path), chunk)
+  }
+  const manifest = {
+    format: 1,
+    file,
+    size: complete.length,
+    sha256: createHash('sha256').update(complete).digest('hex'),
+    chunks: chunks.map((chunk, index) => ({
+      path: `core/obs-browser/libcef.dll.part${String(index + 1).padStart(3, '0')}`,
+      size: chunk.length,
+    })),
+    ...overrides,
+  }
+  // PowerShell's Set-Content historically writes a UTF-8 BOM; accept it.
+  await writeFile(join(root, 'runtime-manifest.json'), `\uFEFF${JSON.stringify(manifest)}`)
+  return { root, target, complete }
+}
+
+test('bundled runtime reassembles chunked CEF atomically, verifies SHA-256, and skips work on later calls', async () => {
+  const runtime = await fakeChunkedRuntime()
+  try {
+    const first = await ensureBundledRuntime(runtime.root)
+    assert.equal(first.ok, true)
+    assert.equal(first.assembled, true)
+    assert.deepEqual(await readFile(runtime.target), runtime.complete)
+
+    const second = await ensureBundledRuntime(runtime.root)
+    assert.equal(second.ok, true)
+    assert.equal(second.assembled, false)
+    await assert.rejects(readFile(`${runtime.target}.dsh-assemble.tmp`), { code: 'ENOENT' })
+
+    // 删除校验标记但保留完整目标文件：会重新哈希验证，仍无需重新拼装。
+    await rm(`${runtime.target}.dsh-sha256`)
+    const third = await ensureBundledRuntime(runtime.root)
+    assert.equal(third.ok, true)
+    assert.equal(third.assembled, false)
+  } finally {
+    await rm(runtime.root, { recursive: true, force: true })
+  }
+})
+
+test('a corrupted runtime chunk fails closed and leaves no partial DLL', async () => {
+  const runtime = await fakeChunkedRuntime()
+  try {
+    await writeFile(join(runtime.root, 'core/obs-browser/libcef.dll.part002'), Buffer.alloc(13, 0x58))
+    const result = await ensureBundledRuntime(runtime.root)
+    assert.equal(result.ok, false)
+    assert.equal(result.code, 'runtime-integrity')
+    assert.match(result.message, /incomplete or damaged/)
+    await assert.rejects(readFile(runtime.target), { code: 'ENOENT' })
+    await assert.rejects(readFile(`${runtime.target}.dsh-assemble.tmp`), { code: 'ENOENT' })
+  } finally {
+    await rm(runtime.root, { recursive: true, force: true })
+  }
 })
 
 test('normalizes only distinct absolute fallback executables', () => {

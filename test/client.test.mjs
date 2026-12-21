@@ -110,9 +110,9 @@ test('client styles traverse the slot renderer wrappers and use shape-distinct r
 
 test('client maps catastrophic Host failures and bounds the request lifetime', async () => {
   const source = await readFile(new URL('../client.js', import.meta.url), 'utf8')
-  for (const code of ['unresponsive', 'window-timeout', 'probe-failed', 'host-unavailable', 'lock-failed', 'timeout']) {
+  for (const code of ['unresponsive', 'window-timeout', 'probe-failed', 'host-unavailable', 'lock-failed', 'runtime-integrity', 'timeout']) {
     assert.match(source, new RegExp(`'${code}': 'error\\.`), `${code} needs a localized error mapping`)
   }
-  assert.ok(source.includes("controller.abort() }, 35000)"), 'the client timeout must outlast the 20s Host window wait')
+  assert.ok(source.includes("controller.abort() }, 60000)"), 'the client timeout must outlast bundled-runtime assembly and the 20s Host window wait')
   assert.ok(source.includes("scheduleIdle(nextPhase === 'error' ? 8000 : 4000)"))
 })

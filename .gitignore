@@ -2,3 +2,10 @@ node_modules/
 *.log
 .DS_Store
 Thumbs.db
+
+# Generated locally by the bundled OBS runtime on first launch / normal use.
+runtime/obs-studio-rust/core/obs-browser/libcef.dll
+runtime/obs-studio-rust/core/obs-browser/libcef.dll.dsh-sha256
+runtime/obs-studio-rust/core/obs-browser/libcef.dll.dsh-assemble.tmp
+runtime/obs-studio-rust/config/obs-studio-rust/*
+!runtime/obs-studio-rust/config/obs-studio-rust/global.ini

@@ -1,0 +1,20 @@
+{
+    "format":  1,
+    "file":  "core/obs-browser/libcef.dll",
+    "size":  278149632,
+    "sha256":  "2515467dac0631a2e83c1de7010535092cedde02c70813aec74303a3e8a8fbe1",
+    "chunks":  [
+                   {
+                       "path":  "core/obs-browser/libcef.dll.part001",
+                       "size":  94371840
+                   },
+                   {
+                       "path":  "core/obs-browser/libcef.dll.part002",
+                       "size":  94371840
+                   },
+                   {
+                       "path":  "core/obs-browser/libcef.dll.part003",
+                       "size":  89405952
+                   }
+               ]
+}

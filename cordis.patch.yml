@@ -1,14 +1,13 @@
 # DSH bundle patch: one Host row for the owner-only launch endpoint. The
 # package's ./client export provides the sidebar button.
 #
-# BEFORE USE: replace the example paths below with the absolute path to your
-# OBS-Studio-Rust installation (the folder containing bin/64bit/obs64.exe).
+# The default path is resolved relative to this package:
+#   runtime/obs-studio-rust/bin/64bit/obs64.exe
+# Set executable / workingDirectory below only to override it with an external OBS.
 - insert:
     - id: obs-studio-rust
       name: '@local/obs-studio-rust'
       config:
-        executable: 'C:/Tools/OBS-Studio-Rust/bin/64bit/obs64.exe'
-        workingDirectory: 'C:/Tools/OBS-Studio-Rust/bin/64bit'
         # Optional recovery executables, tried only when the primary executable
         # or its working directory is missing. Use absolute paths.
         fallbackExecutables: []

@@ -25,6 +25,7 @@ window.__ModuleLoader__.load({
         'error.unresponsive': 'OBS is running but not responding. It was not closed or restarted; check OBS.',
         'error.hostUnavailable': 'The OBS plugin service is not available. Re-enable the plugin in DSH, then try again.',
         'error.lockFailed': 'Could not establish the local launch lock, so OBS was not started. Please try again.',
+        'error.runtimeIntegrity': 'The bundled OBS runtime is incomplete or damaged. Re-clone or reinstall the plugin.',
         'error.unsupportedPlatform': 'This OBS launcher supports Windows only.',
         'error.missingExecutable': 'OBS executable was not found. Check the plugin configuration.',
         'error.missingWorkingDirectory': 'The OBS working directory was not found. Check the plugin configuration.',
@@ -52,6 +53,7 @@ window.__ModuleLoader__.load({
         'error.unresponsive': 'OBS 有进程但没有响应；未关闭或重启 OBS，请先检查 OBS 状态。',
         'error.hostUnavailable': 'OBS 插件服务不可用，请在 DSH 的插件页面重新启用后再试。',
         'error.lockFailed': '无法建立本地启动锁，未启动 OBS；请重试。',
+        'error.runtimeIntegrity': '内置 OBS 运行文件不完整或已损坏，请重新克隆或重新安装插件。',
         'error.unsupportedPlatform': '此 OBS 启动插件仅支持 Windows。',
         'error.missingExecutable': '找不到 OBS 程序，请检查插件配置。',
         'error.missingWorkingDirectory': '找不到 OBS 工作目录，请检查插件配置。',
@@ -77,6 +79,7 @@ window.__ModuleLoader__.load({
       'unresponsive': 'error.unresponsive',
       'host-unavailable': 'error.hostUnavailable',
       'lock-failed': 'error.lockFailed',
+      'runtime-integrity': 'error.runtimeIntegrity',
       'unsupported-platform': 'error.unsupportedPlatform',
     }
 
@@ -318,10 +321,10 @@ div:has(> [data-slot='sidebar.footer.action'] > [data-slot-item] > .obs-open-roo
         let nextDetail = 'network'
         const controller = new AbortController()
         requestRef.current = controller
-        // The Host can wait up to 20s for the window plus bounded probe
-        // overhead; keep enough margin that the request's own abort never
-        // races a structured Host timeout response.
-        const timeoutId = window.setTimeout(() => { controller.abort() }, 35000)
+        // First launch may also reassemble CEF from its bundled chunks. The
+        // Host can additionally wait up to 20s for the window plus bounded
+        // probe overhead, so give the whole operation a 60s safety margin.
+        const timeoutId = window.setTimeout(() => { controller.abort() }, 60000)
         try {
           const response = await fetch(ENDPOINT, {
             method: 'POST',
