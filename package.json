@@ -1,0 +1,56 @@
+{
+  "name": "@local/obs-studio-rust",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A DeepSeek Harness sidebar button that opens OBS-Studio-Rust, reuses an existing window, and fails safely.",
+  "license": "MIT",
+  "author": "Bigdusk",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Bigdusk/dsh-obs-studio-rust.git"
+  },
+  "homepage": "https://github.com/Bigdusk/dsh-obs-studio-rust#readme",
+  "bugs": {
+    "url": "https://github.com/Bigdusk/dsh-obs-studio-rust/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "obs-studio-rust",
+    "windows"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  }
+}

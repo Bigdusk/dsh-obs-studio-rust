@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Open OBS</title>
+  <defs>
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#243247"/>
+      <stop offset="1" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="record" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff8a4c"/>
+      <stop offset="1" stop-color="#f04b35"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="58" height="58" rx="15" fill="url(#panel)"/>
+  <rect x="11.5" y="15.5" width="41" height="27" rx="5.5" fill="none" stroke="#f8fafc" stroke-width="3.5"/>
+  <path d="M24 51h16M32 43v8" fill="none" stroke="#f8fafc" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="23" cy="29" r="6.25" fill="url(#record)"/>
+  <path d="M33 24.5h12M33 30h8" fill="none" stroke="#f8fafc" stroke-width="3" stroke-linecap="round" opacity=".82"/>
+</svg>

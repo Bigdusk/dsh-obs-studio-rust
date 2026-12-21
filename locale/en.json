@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Open OBS",
+    "description": "Adds an Open OBS button above Settings in the sidebar. It starts the configured OBS-Studio-Rust and reports success only after the OBS window appears; if OBS is already running, it tries to bring that window to the front. Windows only.",
+    "detail": "docs/DETAIL.md"
+  }
+}
