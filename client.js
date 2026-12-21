@@ -5,15 +5,18 @@ window.__ModuleLoader__.load({
     const h = React.createElement
     const NS = 'open-obs'
     const ENDPOINT = 'obs-studio-rust/open'
+    const PANEL_ID = 'obs-stream'
 
     const DICTIONARIES = {
       en: {
-        'action.label': 'Open OBS',
+        'action.label': 'OBS Streaming',
         'action.busy': 'Opening OBS…',
         'action.started': 'OBS started',
         'action.focused': 'OBS is in front',
         'action.running': 'OBS is already running',
         'action.starting': 'OBS is starting…',
+        'page.description': 'This page opens the bundled OBS when selected. Use the button to bring OBS back or try again.',
+        'page.hint': 'No separate OBS installation is required.',
         'status.busy': 'Opening OBS.',
         'status.started': 'OBS started.',
         'status.focused': 'OBS is now in the foreground.',
@@ -36,12 +39,14 @@ window.__ModuleLoader__.load({
         'error.generic': 'Could not open OBS. Please try again.',
       },
       zh: {
-        'action.label': '打开 OBS',
+        'action.label': 'OBS推流',
         'action.busy': '正在打开 OBS…',
         'action.started': 'OBS 已启动',
         'action.focused': '已切换到 OBS',
         'action.running': 'OBS 已在运行',
         'action.starting': 'OBS 正在启动…',
+        'page.description': '进入此页面会自动打开内置 OBS；也可以再次点击按钮唤起或重试。',
+        'page.hint': '无需另外安装 OBS。',
         'status.busy': '正在打开 OBS。',
         'status.started': 'OBS 已启动。',
         'status.focused': '已将 OBS 切换到前台。',
@@ -84,101 +89,86 @@ window.__ModuleLoader__.load({
     }
 
     const STYLES = `
-/* The host's footer-actions list is a horizontal flex row. Slot rendering
-   inserts two display:contents anchors between that flex parent and our root,
-   so target the real flex parent through that exact host structure. Stacking
-   prevents co-resident actions (cordis-panel) from squeezing this row to zero. */
-div:has(> [data-slot='sidebar.footer.action'] > [data-slot-item] > .obs-open-root) {
+.obs-stream-page {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  padding: clamp(24px, 5vw, 56px);
+  color: var(--dsw-alias-label-primary);
+  background: var(--dsw-alias-bg-base);
+}
+.obs-stream-card {
+  box-sizing: border-box;
+  width: min(100%, 620px);
+  margin: min(10vh, 88px) auto 0;
+  padding: clamp(24px, 4vw, 40px);
+  display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 20px;
+  background: var(--dsw-alias-bg-layer-1);
+}
+.obs-stream-icon {
+  box-sizing: border-box;
+  width: 56px;
+  height: 56px;
+  display: inline-flex;
   align-items: center;
-  gap: 2px;
-}
-.obs-open-root {
-  flex: none;
-  min-width: 0;
-  width: 100%;
-  display: flex;
-}
-.obs-open-root[data-wide='false'] {
-  flex: none;
-  width: auto;
   justify-content: center;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 16px;
+  color: var(--dsw-alias-label-primary);
+  background: var(--dsw-alias-bg-layer-2);
 }
-.obs-open-trigger {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  width: 100%;
-  height: 42px;
+.obs-stream-heading {
+  margin: 2px 0 0;
+  font-size: clamp(24px, 3vw, 30px);
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.obs-stream-copy {
+  max-width: 46ch;
   margin: 0;
-  padding: 0 calc(var(--dsh-sidebar-row-padding, 12px) - var(--dsh-sidebar-paint-inset, 3px));
-  display: flex;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 15px;
+  line-height: 1.7;
+}
+.obs-stream-action {
+  min-height: 44px;
+  max-width: 100%;
+  margin: 4px 0 0;
+  padding: 9px 20px;
+  display: inline-flex;
   align-items: center;
-  gap: var(--dsh-sidebar-label-gap, 6px);
+  justify-content: center;
+  gap: 10px;
   box-sizing: border-box;
   appearance: none;
   -webkit-appearance: none;
   border: none;
-  border-inline: var(--dsh-sidebar-paint-inset, 3px) solid transparent;
-  border-radius: var(--dsw-radius-md, 12px);
-  background: transparent;
-  background-clip: padding-box;
-  color: var(--dsw-alias-label-primary);
+  border-radius: 12px;
+  background: var(--dsw-alias-brand-primary);
+  color: var(--dsw-alias-bg-base);
   font: inherit;
-  font-family: inherit;
-  font-size: 14px;
-  line-height: 22px;
-  text-align: left;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
   cursor: pointer;
-  overflow: hidden;
-  transition: background-color 120ms ease, color 120ms ease;
+  transition: opacity 120ms ease;
 }
-@media (hover: hover) {
-  .obs-open-trigger:hover:not(:disabled) {
-    background-color: var(--dsw-alias-interactive-bg-hover, color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent));
-  }
-}
-.obs-open-trigger:focus-visible {
+.obs-stream-action:hover:not(:disabled) { opacity: 0.9; }
+.obs-stream-action:focus-visible {
   outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-brand-primary));
-  outline-offset: -2px;
+  outline-offset: 3px;
 }
-.obs-open-trigger:disabled {
-  cursor: progress;
-  opacity: 1;
-}
-.obs-open-root[data-wide='false'] .obs-open-trigger {
-  flex: none;
-  width: 36px;
-  height: 36px;
-  justify-content: center;
-  gap: 0;
-  padding: 0;
-  border-inline: 0;
-  background-clip: border-box;
-}
-.obs-open-label {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 400;
-}
-.obs-open-root[data-state='busy'] .obs-open-label {
-  color: var(--dsw-alias-label-secondary);
-}
-.obs-open-root[data-state='started'] .obs-open-label,
-.obs-open-root[data-state='focused'] .obs-open-label {
-  color: var(--dsw-alias-state-success-primary);
-}
-.obs-open-root[data-state='starting'] .obs-open-label,
-.obs-open-root[data-state='running'] .obs-open-label {
-  color: var(--dsw-alias-label-secondary);
-}
-.obs-open-root[data-state='error'] .obs-open-label {
-  color: var(--dsw-alias-state-error-primary);
-}
-.obs-open-spinner {
+.obs-stream-action:disabled { cursor: progress; opacity: 0.72; }
+.obs-stream-spinner {
   flex: none;
   width: 14px;
   height: 14px;
@@ -186,25 +176,25 @@ div:has(> [data-slot='sidebar.footer.action'] > [data-slot-item] > .obs-open-roo
   border: 2px solid currentColor;
   border-right-color: transparent;
   border-radius: 50%;
-  animation: obs-open-spin 800ms linear infinite;
+  animation: obs-stream-spin 800ms linear infinite;
 }
-@keyframes obs-open-spin {
-  to { transform: rotate(360deg); }
+@keyframes obs-stream-spin { to { transform: rotate(360deg); } }
+.obs-stream-message {
+  min-height: 22px;
+  max-width: 46ch;
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
-.obs-open-status-mark {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  border: 1.5px solid currentColor;
-  color: var(--dsw-alias-state-success-primary);
-}
-.obs-open-root[data-state='error'] .obs-open-status-mark {
-  color: var(--dsw-alias-state-error-primary);
+.obs-stream-message[data-tone='success'] { color: var(--dsw-alias-state-success-primary); }
+.obs-stream-message[data-tone='error'] { color: var(--dsw-alias-state-error-primary); }
+.obs-stream-note {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 1.6;
 }
 .obs-open-sr {
   position: absolute;
@@ -218,12 +208,11 @@ div:has(> [data-slot='sidebar.footer.action'] > [data-slot-item] > .obs-open-roo
   border: 0;
 }
 @media (prefers-reduced-motion: reduce) {
-  .obs-open-trigger { transition: none; }
-  .obs-open-spinner { animation: none; }
+  .obs-stream-action { transition: none; }
+  .obs-stream-spinner { animation: none; }
 }
 @media (forced-colors: active) {
-  .obs-open-trigger:focus-visible { outline-color: Highlight; }
-  .obs-open-root .obs-open-status-mark { border-color: CanvasText; color: Highlight; }
+  .obs-stream-action:focus-visible { outline-color: Highlight; }
 }
 `
 
@@ -247,40 +236,17 @@ div:has(> [data-slot='sidebar.footer.action'] > [data-slot-item] > .obs-open-roo
       h('path', { d: 'M13 8.5h5M13 12h3.5', opacity: 0.72 }))
     }
 
-    function SuccessMark() {
-      return h('svg', {
-        width: 9,
-        height: 9,
-        viewBox: '0 0 12 12',
-        fill: 'none',
-        stroke: 'currentColor',
-        strokeWidth: 1.8,
-        strokeLinecap: 'round',
-        strokeLinejoin: 'round',
-        'aria-hidden': true,
-        focusable: false,
-      }, h('path', { d: 'M2.2 6.2 4.8 8.7 9.8 3.6' }))
-    }
-
-    function ErrorMark() {
-      return h('svg', {
-        width: 9,
-        height: 9,
-        viewBox: '0 0 12 12',
-        fill: 'none',
-        stroke: 'currentColor',
-        strokeWidth: 1.8,
-        strokeLinecap: 'round',
-        'aria-hidden': true,
-        focusable: false,
-      }, h('path', { d: 'M6 2.4v4.3' }), h('circle', { cx: 6, cy: 9.3, r: 0.9, fill: 'currentColor', stroke: 'none' }))
-    }
-
     function errorKey(code) {
       return ERROR_KEYS[code] ?? 'error.generic'
     }
 
-    function OpenObsButton({ wide, t }) {
+    /** Sidebar icon for the "OBS推流" global panel entry, beside 自由画布. */
+    function ObsPanelIcon({ size }) {
+      return h(ObsGlyph, { size })
+    }
+
+    /** Main panel: selecting the sidebar entry opens OBS, with status and retry. */
+    function ObsStreamPage({ t }) {
       const [phase, setPhase] = React.useState('idle')
       const [detail, setDetail] = React.useState('')
       const busyRef = React.useRef(false)
@@ -288,11 +254,18 @@ div:has(> [data-slot='sidebar.footer.action'] > [data-slot-item] > .obs-open-roo
       const requestRef = React.useRef(null)
       const aliveRef = React.useRef(true)
       const statusId = React.useId()
+      const headingId = React.useId()
 
-      React.useEffect(() => () => {
-        aliveRef.current = false
-        if (timerRef.current !== null) window.clearTimeout(timerRef.current)
-        if (requestRef.current !== null) requestRef.current.abort()
+      React.useEffect(() => {
+        aliveRef.current = true
+        return () => {
+          aliveRef.current = false
+          if (timerRef.current !== null) {
+            window.clearTimeout(timerRef.current)
+            timerRef.current = null
+          }
+          if (requestRef.current !== null) requestRef.current.abort()
+        }
       }, [])
 
       const clearTimer = () => {
@@ -363,60 +336,68 @@ div:has(> [data-slot='sidebar.footer.action'] > [data-slot-item] > .obs-open-roo
         scheduleIdle(nextPhase === 'error' ? 8000 : 4000)
       }
 
+      // Selecting this sidebar panel launches OBS once per mount. Deferring the
+      // call to a timer means React StrictMode's mount/cleanup probe cancels
+      // the first timer and the surviving setup still launches exactly once.
+      React.useEffect(() => {
+        const launchTimer = window.setTimeout(() => { void handleClick() }, 0)
+        return () => window.clearTimeout(launchTimer)
+      }, [])
+
       let label = t('action.label')
-      let liveText = ''
+      let message = ''
+      let tone = 'neutral'
       if (phase === 'busy') {
         label = t('action.busy')
-        liveText = t('status.busy')
+        message = t('status.busy')
       } else if (phase === 'started') {
         label = t('action.started')
-        liveText = t('status.started')
+        message = t('status.started')
+        tone = 'success'
       } else if (phase === 'focused') {
         label = t('action.focused')
-        liveText = t('status.focused')
+        message = t('status.focused')
+        tone = 'success'
       } else if (phase === 'running') {
         label = t('action.running')
-        liveText = t('status.running')
+        message = t('status.running')
+        tone = 'success'
       } else if (phase === 'starting') {
         label = t('action.starting')
-        liveText = t('status.starting')
+        message = t('status.starting')
       } else if (phase === 'error') {
-        label = t(errorKey(detail))
-        liveText = label
+        message = t(errorKey(detail))
+        tone = 'error'
       }
 
       const working = phase === 'busy' || phase === 'starting'
-      const showRailStatus = !wide && phase !== 'idle' && !working
       return h(React.Fragment, null,
         h('style', null, STYLES),
-        h('div', {
-          className: 'obs-open-root',
-          'data-wide': wide ? 'true' : 'false',
-          'data-state': phase,
-        },
-        h('button', {
-          type: 'button',
-          className: 'obs-open-trigger',
-          'aria-label': t('action.label'),
-          'aria-busy': working ? 'true' : undefined,
-          title: wide && phase !== 'error' ? undefined : label,
-          disabled: working,
-          onClick: handleClick,
-        },
-        working
-          ? h('span', { className: 'obs-open-spinner', 'aria-hidden': true })
-          : showRailStatus
-            ? h('span', { className: 'obs-open-status-mark', 'aria-hidden': true },
-                phase === 'error' ? h(ErrorMark) : h(SuccessMark))
-            : h(ObsGlyph, { size: wide ? 16 : 18 }),
-        wide ? h('span', { className: 'obs-open-label' }, label) : null),
-        h('span', {
-          id: statusId,
-          className: 'obs-open-sr',
-          role: 'status',
-          'aria-live': 'polite',
-          'aria-atomic': 'true',
-        }, liveText))
+        h('div', { className: 'obs-stream-page', 'data-state': phase },
+          h('section', { className: 'obs-stream-card', 'aria-labelledby': headingId },
+            h('div', { className: 'obs-stream-icon' }, h(ObsGlyph, { size: 32 })),
+            h('h1', { id: headingId, className: 'obs-stream-heading' }, t('action.label')),
+            h('p', { className: 'obs-stream-copy' }, t('page.description')),
+            h('button', {
+              type: 'button',
+              className: 'obs-stream-action',
+              'aria-label': t('action.label'),
+              'aria-busy': working ? 'true' : undefined,
+              'aria-describedby': statusId,
+              disabled: working,
+              onClick: handleClick,
+            },
+            working ? h('span', { className: 'obs-stream-spinner', 'aria-hidden': true }) : null,
+            h('span', null, label)),
+            h('p', {
+              id: statusId,
+              className: 'obs-stream-message',
+              'data-tone': tone,
+              role: 'status',
+              'aria-live': 'polite',
+              'aria-atomic': 'true',
+            }, message),
+            h('p', { className: 'obs-stream-note' }, t('page.hint'))))
       )
     }
 
@@ -425,13 +406,18 @@ div:has(> [data-slot='sidebar.footer.action'] > [data-slot-item] > .obs-open-roo
       apply(ctx) {
         ctx.effect(() => ctx.locale.register(NS, DICTIONARIES), 'obs-studio-rust: locale')
         const t = ctx.locale.bind(NS)
-        ctx.effect(() => ctx.slots.inject('sidebar.footer.action', () => ctx.slots.register({
-          name: 'sidebar.footer.action',
-          id: 'open-obs',
-          order: 10,
+        ctx.effect(() => ctx.slots.inject('main', () => ctx.slots.register({
+          name: 'main',
+          key: PANEL_ID,
+          locale: NS,
+        }, ObsStreamPage)), 'obs-studio-rust: OBS streaming panel')
+        ctx.effect(() => ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
+          name: 'sidebar.panellist',
+          id: PANEL_ID,
+          order: 19,
           label: () => t('action.label'),
           locale: NS,
-        }, OpenObsButton)), 'obs-studio-rust: sidebar footer action')
+        }, ObsPanelIcon)), 'obs-studio-rust: OBS streaming panel entry')
       },
     }
   },

@@ -1,9 +1,9 @@
 {
   "name": "@local/obs-studio-rust",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "type": "module",
-  "description": "A DeepSeek Harness sidebar button that opens OBS-Studio-Rust, reuses an existing window, and fails safely.",
+  "description": "A self-contained DeepSeek Harness sidebar panel beside Freeform Canvas that opens OBS-Studio-Rust, reuses an existing window, and fails safely.",
   "license": "MIT",
   "author": "Bigdusk",
   "repository": {

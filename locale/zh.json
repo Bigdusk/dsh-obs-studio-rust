@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "一键打开 OBS",
-    "description": "在侧边栏设置按钮上方添加“打开 OBS”入口：点击启动配置的 OBS-Studio-Rust，并等到 OBS 窗口出现后才显示启动成功；如果 OBS 已在运行，则尝试切到前台。仅限 Windows。",
+    "title": "OBS推流",
+    "description": "在侧边栏“自由画布”旁添加“OBS推流”入口；进入后自动启动内置的 OBS-Studio-Rust，并等到 OBS 窗口出现后才显示启动成功；如果 OBS 已在运行，则恢复并尝试切到前台。仅限 Windows。",
     "detail": "docs/DETAIL.md"
   }
 }

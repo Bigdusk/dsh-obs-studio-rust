@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import test from 'node:test'
 
-test('client module registers the sidebar footer action through the DSH module loader', async () => {
+test('client module registers an OBS Streaming sidebar panel and its main panel through the DSH module loader', async () => {
   let definition
   const previousWindow = globalThis.window
   globalThis.window = { __ModuleLoader__: { load(value) { definition = value } } }
@@ -33,8 +33,8 @@ test('client module registers the sidebar footer action through the DSH module l
   assert.deepEqual(plugin.inject, ['slots', 'locale'])
 
   let localeRegistration
-  let slotInjection
-  let registration
+  const slotInjections = []
+  const registrations = []
   let cleaned = 0
   const effectCleanups = []
   const ctx = {
@@ -49,11 +49,11 @@ test('client module registers the sidebar footer action through the DSH module l
     },
     slots: {
       inject(slot, callback) {
-        slotInjection = slot
+        slotInjections.push(slot)
         return callback()
       },
       register(options, component) {
-        registration = { options, component }
+        registrations.push({ options, component })
         return () => { cleaned += 1 }
       },
     },
@@ -61,17 +61,26 @@ test('client module registers the sidebar footer action through the DSH module l
   }
   plugin.apply(ctx)
   assert.equal(localeRegistration.namespace, 'open-obs')
-  assert.equal(localeRegistration.dictionaries.zh['action.label'], '打开 OBS')
-  assert.equal(slotInjection, 'sidebar.footer.action')
-  assert.equal(registration.options.name, 'sidebar.footer.action')
-  assert.equal(registration.options.id, 'open-obs')
-  assert.equal(registration.options.order, 10)
-  assert.equal(registration.options.locale, 'open-obs')
-  assert.equal(registration.options.label(), 'Open OBS')
-  assert.equal(typeof registration.component, 'function')
-  assert.equal(effectCleanups.length, 2)
+  assert.equal(localeRegistration.dictionaries.zh['action.label'], 'OBS推流')
+  assert.equal(localeRegistration.dictionaries.en['action.label'], 'OBS Streaming')
+  assert.deepEqual(slotInjections, ['main', 'sidebar.panellist'])
+  assert.equal(registrations.length, 2)
+  const main = registrations.find(entry => entry.options.name === 'main')
+  const entry = registrations.find(entry => entry.options.name === 'sidebar.panellist')
+  assert.ok(main)
+  assert.ok(entry)
+  assert.equal(main.options.key, 'obs-stream')
+  assert.equal(main.options.locale, 'open-obs')
+  assert.equal(entry.options.id, 'obs-stream')
+  assert.equal(entry.options.order, 19)
+  assert.equal(entry.options.locale, 'open-obs')
+  assert.equal(entry.options.label(), 'OBS Streaming')
+  assert.equal(typeof main.component, 'function')
+  assert.equal(typeof entry.component, 'function')
+  assert.equal(JSON.stringify(registrations).includes('sidebar.footer.action'), false)
+  assert.equal(effectCleanups.length, 3)
   for (const cleanup of effectCleanups) cleanup()
-  assert.equal(cleaned, 2)
+  assert.equal(cleaned, 3)
 })
 
 test('manifest, locale metadata, detail document, and icon are present', async () => {
@@ -91,21 +100,26 @@ test('manifest, locale metadata, detail document, and icon are present', async (
     assert.ok(meta.meta.title && meta.meta.description && meta.meta.detail === 'docs/DETAIL.md')
   }
   const detail = await readFile(new URL('docs/DETAIL.md', root), 'utf8')
-  assert.match(detail, /打开 OBS/)
+  assert.match(detail, /OBS推流/)
+  assert.match(detail, /自由画布/)
   const icon = await readFile(new URL('icon.svg', root), 'utf8')
   assert.match(icon, /^<svg\b/)
   assert.ok(Buffer.byteLength(icon) < 256 * 1024)
   assert.ok(icon.includes('</svg>'))
 })
 
-test('client styles traverse the slot renderer wrappers and use shape-distinct rail status marks', async () => {
+test('client moves the action from the footer into the global panel list with its own main panel', async () => {
   const source = await readFile(new URL('../client.js', import.meta.url), 'utf8')
-  const selector = "div:has(> [data-slot='sidebar.footer.action'] > [data-slot-item] > .obs-open-root)"
-  assert.ok(source.includes(selector), 'the flex parent is above two display:contents slot anchors')
-  assert.match(source, /flex-direction: column/)
-  assert.ok(source.includes('obs-open-status-mark'))
-  assert.ok(source.includes("phase === 'error' ? h(ErrorMark) : h(SuccessMark)"))
-  assert.ok(!source.includes('obs-open-badge'))
+  assert.ok(source.includes("const PANEL_ID = 'obs-stream'"))
+  assert.ok(source.includes("ctx.slots.inject('sidebar.panellist'"))
+  assert.ok(source.includes("ctx.slots.inject('main'"))
+  assert.ok(source.includes('name: \'sidebar.panellist\''))
+  assert.ok(source.includes("name: 'main'"))
+  assert.ok(source.includes('order: 19'), 'OBS推流 should appear directly beside 自由画布')
+  assert.ok(!source.includes('sidebar.footer.action'), 'the footer action must be removed, not duplicated')
+  assert.ok(source.includes('.obs-stream-page'))
+  assert.ok(source.includes("void handleClick() }, 0"), 'selecting the panel should start OBS once')
+  assert.ok(source.includes('aria-live'))
 })
 
 test('client maps catastrophic Host failures and bounds the request lifetime', async () => {
@@ -115,4 +129,57 @@ test('client maps catastrophic Host failures and bounds the request lifetime', a
   }
   assert.ok(source.includes("controller.abort() }, 60000)"), 'the client timeout must outlast bundled-runtime assembly and the 20s Host window wait')
   assert.ok(source.includes("scheduleIdle(nextPhase === 'error' ? 8000 : 4000)"))
+})
+
+test('the OBS Streaming main panel renders its initial state without a browser', async () => {
+  let definition
+  const previousWindow = globalThis.window
+  globalThis.window = { __ModuleLoader__: { load(value) { definition = value } } }
+  try {
+    const href = pathToFileURL(fileURLToPath(new URL('../client.js', import.meta.url))).href
+    await import(`${href}?render=${Date.now()}`)
+  } finally {
+    globalThis.window = previousWindow
+  }
+  let id = 0
+  const effects = []
+  const React = {
+    Fragment: Symbol('Fragment'),
+    createElement(type, props, ...children) {
+      const key = typeof type === 'string' ? type : typeof type === 'symbol' ? 'fragment' : type?.name || 'component'
+      return { type: key, props: props || {}, children }
+    },
+    useState(initial) { return [typeof initial === 'function' ? initial() : initial, () => {}] },
+    useEffect(effect) { effects.push(effect) },
+    useRef(value) { return { current: value } },
+    useId() { return `test-${++id}` },
+  }
+  const plugin = definition.factory(name => {
+    if (name === 'react') return React
+    throw new Error(`unexpected browser import: ${name}`)
+  })
+  const dictionaries = {}
+  const registrations = []
+  const ctx = {
+    locale: {
+      register(namespace, value) { dictionaries[namespace] = value; return () => {} },
+      bind(namespace) { return key => dictionaries[namespace].zh[key] ?? key },
+    },
+    slots: {
+      inject(_slot, callback) { return callback() },
+      register(options, component) { registrations.push({ options, component }); return () => {} },
+    },
+    effect(fn) { return fn() },
+  }
+  plugin.apply(ctx)
+  const main = registrations.find(entry => entry.options.name === 'main')
+  const t = key => dictionaries[main.options.locale].zh[key] ?? key
+  const tree = main.component({ t })
+  const serialized = JSON.stringify(tree)
+  assert.match(serialized, /"type":"h1"/)
+  assert.match(serialized, /OBS推流/)
+  assert.match(serialized, /obs-stream-action/)
+  assert.match(serialized, /进入此页面会自动打开内置 OBS/)
+  assert.match(serialized, /"aria-live":"polite"/)
+  assert.ok(effects.length >= 2, 'the panel should register lifetime and auto-launch effects')
 })
