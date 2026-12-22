@@ -13,6 +13,7 @@
 - `Windows.Media.Capture.MediaCapture.InitializeAsync` 按该设备 id 初始化成功；`MediaFrameReader` 3 秒收到 83～90 帧。
 - 用 Media Foundation `IMFSourceReader` 读取 120 帧成功，约 30 fps，帧时间戳约每 33 ms 一帧。
 - 结束 `obs-mf-vcam-host.exe` 后设备从枚举里消失；重新启动宿主后恢复。
+- 宿主运行中先停止再启动 OBS 内置虚拟摄像机，以及关闭并重启整个 OBS：OBS 都能重新启动虚拟摄像机，宿主会自动 `Reattached to OBS virtual camera` 并继续 publish（MediaCapture 重连后仍读到 90 帧 / 3 秒）。此前宿主一直持有旧 `OBSVirtualCamVideo` 映射会让 OBS 报 `starting virtual-output failed`，现已修复。
 - 用 `FrameServer` 崩溃转储定位并修掉了两个问题：只读映射上做 `InterlockedCompareExchange64` 导致访问冲突；以及示例里 `PKSIDENTIFIER_ToString` 对 Frame Server 查询的属性缓冲区不安全。修复后的 DLL 已通过上述测试。
 
 ## 工作原理
@@ -32,6 +33,8 @@ svchost.exe_FrameServer → Windows 相机应用 / Windows 设置 / 其它 MF �
 
 OBS 仍然负责「场景／来源」选择。这里复用 OBS 内置虚拟摄像机输出，是因为它已经解决了场景、来源、画面缩放和 30 fps 输出；本项目的宿主只负责把它的共享帧转给 Media Foundation Virtual Camera API。`frame_feed.bin` 采用只写者/多读者三缓冲和 64 位发布序号；读端永远只读映射。
 
+OBS 创建 `OBSVirtualCamVideo` 前会先用 `OpenFileMapping` 检查同名 section，只要还有任何读者持有它就会启动失败。宿主在 OBS 虚拟摄像机进入 stopping、几何变化或 writer 1.5 秒没有推进时立刻 `UnmapViewOfFile` / `CloseHandle`，随后等待新的 mapping 并自动重连；虚拟摄像头对象和 `frame_feed.bin` 在等待期间保持存在，所以旧画面不会让 OBS 重启被阻塞。
+
 虚拟摄像头对象使用 `MFVirtualCameraLifetime_Session`，所以**只有宿主进程存活时才会出现在系统里**；不需要为每次会话写注册表。COM source DLL 本身注册一次即可（`HKLM\SOFTWARE\Classes\CLSID\{60C1F5D9-FD2E-425B-A023-6FAF86ADF87C}`），由 Frame Server（LocalService）加载。
 
 ## 本机已经完成的状态
@@ -45,7 +48,7 @@ OBS 仍然负责「场景／来源」选择。这里复用 OBS 内置虚拟摄�
 - `HKLM\SOFTWARE\Classes\CLSID\{60C1F5D9-FD2E-425B-A023-6FAF86ADF87C}\InprocServer32` 指向公共目录的 DLL。
 - 已给公共目录授予 SYSTEM、LocalService、Users、Authenticated Users 所需 ACL。
 - OBS 的 64 位／32 位 `OBS Virtual Camera` COM 注册已补齐（OBS 的 win-dshow 模块只有检测到 32 位注册才会注册「虚拟摄像机」输出）。OBS 当前虚拟摄像机输出为 **场景输出 → 场景**。
-- OBS（PID 当时为 18516）和 `obs-mf-vcam-host.exe` 正在运行。宿主默认常驻，直到进程被结束或系统重启。
+- OBS 和 `obs-mf-vcam-host.exe` 正在运行。宿主默认常驻，直到进程被结束或系统重启。
 
 ### 正常使用
 
@@ -123,6 +126,6 @@ obs-mf-vcam-host.exe [--name 显示名称] [--wait-ms 30000] [--seconds 0]
 
 - 宿主必须一直运行；会话 lifetime 的虚拟摄像头在宿主退出／重启后消失，需要重新运行宿主。
 - 宿主启动时从 OBS 共享头读取一次宽高和帧率，所以**修改 OBS 虚拟摄像机输出分辨率／帧率之后要重启 `obs-mf-vcam-host.exe`**，必要时重开相机应用。
-- 退出 OBS 或停止 OBS 虚拟摄像机后，宿主不会自动退出，会保留最后一个画面；需要消失时请结束宿主进程。
+- 退出 OBS 或停止 OBS 虚拟摄像机后，宿主不会退出，会保留最后一个画面并等待；OBS 重启虚拟摄像机后宿主自动重新连接。若 OBS 输出宽／高／帧率改变，宿主会提示并退出，需重新启动宿主以重建 MediaSource 类型。
 - 若在 Windows 相机 app 里没看到新相机：先确认 `Get-Process obs-mf-vcam-host` 还在，然后在相机里点「更改相机」；必要时完全关闭并重开相机应用。
 - 目前这是独立的安装／宿主，尚未把「启动宿主」和「启动 OBS 内置虚拟摄像机」并入 DSH 的 `OBS推流` 页面；那部分仍是 OBS UI 点「启动虚拟摄像机」＋宿主常驻。

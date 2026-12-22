@@ -295,16 +295,99 @@ int wmain(int argc, wchar_t** argv)
 
     DWORD lastReadIndex = 0;
     bool copiedFirst = false;
+    DWORD lastWriteIndex = 0;
+    ULONGLONG lastWriterTick = GetTickCount64();
     const ULONGLONG runStart = GetTickCount64();
+    const uint64_t interval = obs->interval;
+    bool timeExpired = false;
+    bool geometryChanged = false;
+    bool waitingLogged = false;
+
+    // OBS's video_queue_create() first calls OpenFileMapping(OBSVirtualCamVideo)
+    // and refuses to create the section if any reader still holds it. Release
+    // our mapping as soon as OBS stops, and reattach when OBS is restarted.
     while (!g_stop) {
-        if (runSeconds != 0 && GetTickCount64() - runStart >= static_cast<ULONGLONG>(runSeconds) * 1000)
+        if (runSeconds != 0 && GetTickCount64() - runStart >= static_cast<ULONGLONG>(runSeconds) * 1000) {
+            timeExpired = true;
             break;
-        if (obs->state != kObsQueueReady || obs->cx != width || obs->cy != height) {
-            // OBS stopped its virtual camera or changed geometry. Keep the MF
-            // camera alive but stop publishing stale frames until OBS settles.
-            Sleep(50);
+        }
+
+        if (!obs) {
+            HANDLE mapping = OpenFileMappingW(FILE_MAP_READ, FALSE, kObsQueueName);
+            if (!mapping) {
+                if (!waitingLogged) {
+                    wprintf(L"Waiting for OBS virtual camera to restart...\n");
+                    fflush(stdout);
+                    waitingLogged = true;
+                }
+                Sleep(100);
+                continue;
+            }
+            void* view = MapViewOfFile(mapping, FILE_MAP_READ, 0, 0, 0);
+            if (!view) {
+                CloseHandle(mapping);
+                Sleep(100);
+                continue;
+            }
+            auto* candidate = static_cast<ObsQueueHeader*>(view);
+            if (candidate->state == kObsQueueStopping) {
+                // Strange stale section with no writer; let its handles go and
+                // look for the real new one.
+                UnmapViewOfFile(view);
+                CloseHandle(mapping);
+                Sleep(50);
+                continue;
+            }
+            queueMapping = mapping;
+            queueView = view;
+            obs = candidate;
+            lastReadIndex = 0;
+            copiedFirst = false;
+            lastWriteIndex = 0;
+            lastWriterTick = GetTickCount64();
             continue;
         }
+
+        if (obs->state == kObsQueueStopping) {
+            UnmapViewOfFile(queueView);
+            queueView = nullptr;
+            CloseHandle(queueMapping);
+            queueMapping = nullptr;
+            obs = nullptr;
+            continue;
+        }
+        if (obs->state != kObsQueueReady) {
+            Sleep(10);
+            continue;
+        }
+        if (obs->cx != width || obs->cy != height || obs->interval != interval) {
+            geometryChanged = true;
+            break;
+        }
+
+        const DWORD writeIndex = *reinterpret_cast<volatile LONG*>(&obs->write_idx);
+        const ULONGLONG now = GetTickCount64();
+        if (writeIndex != lastWriteIndex) {
+            lastWriteIndex = writeIndex;
+            lastWriterTick = now;
+        } else if (now - lastWriterTick > 1500) {
+            // Also catches an OBS crash, which leaves the old section's state
+            // at READY because its writer never ran cleanup.
+            fwprintf(stderr, L"OBS virtual-camera writer stopped; reconnecting...\n");
+            UnmapViewOfFile(queueView);
+            queueView = nullptr;
+            CloseHandle(queueMapping);
+            queueMapping = nullptr;
+            obs = nullptr;
+            continue;
+        }
+
+        if (waitingLogged) {
+            wprintf(L"Reattached to OBS virtual camera\n");
+            fflush(stdout);
+            waitingLogged = false;
+        }
+
         const DWORD readIndex = *reinterpret_cast<volatile LONG*>(&obs->read_idx);
         if (readIndex != 0 && (readIndex != lastReadIndex || !copiedFirst)) {
             const uint32_t index = readIndex % 3;
@@ -319,13 +402,19 @@ int wmain(int argc, wchar_t** argv)
         Sleep(4);
     }
 
+    if (geometryChanged) {
+        fwprintf(stderr,
+            L"OBS virtual-camera output format changed (this host was %ux%u@%ufps). "
+            L"Restart obs-mf-vcam-host.exe to pick up the new format.\n",
+            width, height, fps);
+    }
     feed.Stop();
     vcam->Remove();
     vcam.Reset();
-    UnmapViewOfFile(queueView);
-    CloseHandle(queueMapping);
+    if (queueView) UnmapViewOfFile(queueView);
+    if (queueMapping) CloseHandle(queueMapping);
     MFShutdown();
     if (comInitialized) CoUninitialize();
     fwprintf(stderr, L"Stopped.\n");
-    return 0;
+    return geometryChanged ? 7 : 0;
 }
