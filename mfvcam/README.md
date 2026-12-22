@@ -14,6 +14,7 @@
 - 用 Media Foundation `IMFSourceReader` 读取 120 帧成功，约 30 fps，帧时间戳约每 33 ms 一帧。
 - 结束 `obs-mf-vcam-host.exe` 后设备从枚举里消失；重新启动宿主后恢复。
 - 宿主运行中先停止再启动 OBS 内置虚拟摄像机，以及关闭并重启整个 OBS：OBS 都能重新启动虚拟摄像机，宿主会自动 `Reattached to OBS virtual camera` 并继续 publish（MediaCapture 重连后仍读到 90 帧 / 3 秒）。此前宿主一直持有旧 `OBSVirtualCamVideo` 映射会让 OBS 报 `starting virtual-output failed`，现已修复。
+- 修复上游 `MediaStream::SetStreamState` 的 `if (_state = value)`（赋值而不是比较）后，`直播伴侣` 的 `MediaSDK_Server.exe` 不再反复重试初始化；实测 0.7 秒内预览区约 50% 的非黑像素发生变化，说明直播伴侣已收到连续更新的画面。
 - 用 `FrameServer` 崩溃转储定位并修掉了两个问题：只读映射上做 `InterlockedCompareExchange64` 导致访问冲突；以及示例里 `PKSIDENTIFIER_ToString` 对 Frame Server 查询的属性缓冲区不安全。修复后的 DLL 已通过上述测试。
 
 ## 工作原理
@@ -128,4 +129,5 @@ obs-mf-vcam-host.exe [--name 显示名称] [--wait-ms 30000] [--seconds 0]
 - 宿主启动时从 OBS 共享头读取一次宽高和帧率，所以**修改 OBS 虚拟摄像机输出分辨率／帧率之后要重启 `obs-mf-vcam-host.exe`**，必要时重开相机应用。
 - 退出 OBS 或停止 OBS 虚拟摄像机后，宿主不会退出，会保留最后一个画面并等待；OBS 重启虚拟摄像机后宿主自动重新连接。若 OBS 输出宽／高／帧率改变，宿主会提示并退出，需重新启动宿主以重建 MediaSource 类型。
 - 若在 Windows 相机 app 里没看到新相机：先确认 `Get-Process obs-mf-vcam-host` 还在，然后在相机里点「更改相机」；必要时完全关闭并重开相机应用。
+- 当前虚拟摄像机输出是 360×640。在「直播伴侣」的竖屏画布中，来源可能按原生像素摆放而只占左上角一小块黑底（这是缩放问题，不是停帧）：在直播伴侣里把该来源放大／适配画布，或把 OBS 视频画布与虚拟摄像头输出提高（如 1080×1920）后重新启动 `obs-mf-vcam-host.exe`。
 - 目前这是独立的安装／宿主，尚未把「启动宿主」和「启动 OBS 内置虚拟摄像机」并入 DSH 的 `OBS推流` 页面；那部分仍是 OBS UI 点「启动虚拟摄像机」＋宿主常驻。

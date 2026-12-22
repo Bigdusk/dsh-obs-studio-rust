@@ -208,7 +208,7 @@ STDMETHODIMP MediaStream::RequestSample(IUnknown* pToken)
 STDMETHODIMP MediaStream::SetStreamState(MF_STREAM_STATE value)
 {
 	WINTRACE(L"MediaStream::SetStreamState current:%u value:%u", _state, value);
-	if (_state = value)
+	if (_state == value)
 		return S_OK;
 	switch (value)
 	{
@@ -220,7 +220,21 @@ STDMETHODIMP MediaStream::SetStreamState(MF_STREAM_STATE value)
 		break;
 
 	case MF_STREAM_STATE_RUNNING:
-		RETURN_IF_FAILED(Start(nullptr));
+		if (_format == GUID_NULL)
+		{
+			// A client using IMFMediaStream2::SetStreamState(RUNNING) before
+			// IMFMediaSource::Start() has not populated _format yet (the latter
+			// reads the selected type from the presentation descriptor).
+			wil::com_ptr_nothrow<IMFMediaTypeHandler> handler;
+			wil::com_ptr_nothrow<IMFMediaType> type;
+			RETURN_IF_FAILED(_descriptor->GetMediaTypeHandler(&handler));
+			RETURN_IF_FAILED(handler->GetCurrentMediaType(&type));
+			RETURN_IF_FAILED(Start(type.get()));
+		}
+		else
+		{
+			RETURN_IF_FAILED(Start(nullptr));
+		}
 		break;
 
 	case MF_STREAM_STATE_STOPPED:
