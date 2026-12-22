@@ -53,6 +53,7 @@ OBS 创建 `OBSVirtualCamVideo` 前会先用 `OpenFileMapping` 检查同名 sect
 - OBS 主窗口标题改为 `DSH-OBS Studio`，标题栏/任务栏/EXE 图标换成 `assets/dsh-obs-icon.ico`（由 `assets/dsh-obs-icon.png` / `.jpg` 生成，含 16–256 多尺寸）；补丁在 `patches/obs-dsh-branding.patch`。DSH 窗口助手也已更新为识别新标题，否则改名后「OBS推流」页探测不到 OBS。
 - 已完成全量中文审计：补齐主程序 440 条缺键、插件 38 条缺键，并新建 4 个插件的 `zh-CN.ini`（共 21 条）；30 个语言模块全部 `missing=0`。同时修复托盘菜单显示语言键名、VST 插件占位文字、AV1 CPU 使用档位、更新内容与授权登录窗口标题等硬编码英文。完整源码补丁见 `patches/obs-zh-CN-complete.patch`。
 - 默认界面字体改为随包内置的 **JetBrains Mono**（Regular/Medium/SemiBold/Bold 及对应斜体，OFL 许可证在 `assets/fonts/JetBrainsMono/OFL.txt`）：注册到 OBS 的 Qt 资源，并将默认 Yami 主题的全局界面字体族设为 `JetBrains Mono`；中文使用微软雅黑回退，避免缺字。源码补丁见 `patches/obs-jetbrains-mono.patch`。
+- 新增并启用 **DSH Dark** 主题（Yami 派生变体 `com.obsproject.Yami.DSH`），参考 IntelliJ 深色界面：主背景 `#181A1C`、顶栏 `#26282C`、选中态 `#2A4372`、中性灰边框与柔和文字。主题文件 `assets/themes/Yami_DSH.ovt`，源码补丁 `patches/obs-dsh-dark-theme.patch`；可在 设置 → 外观 → 主题 切回内置的“默认”。`user.ini` 的 `[Appearance] Theme=com.obsproject.Yami.DSH` 记录当前选择。
 - OBS 和 `obs-mf-vcam-host.exe` 正在运行。宿主默认常驻，直到进程被结束或系统重启。
 
 ### 正常使用

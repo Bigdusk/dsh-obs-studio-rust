@@ -1,0 +1,122 @@
+/* ------------------------------------------------------------------------- *
+ * DSH Dark — an IntelliJ-inspired neutral dark variant of Yami.
+ *
+ * The palette uses a near-black #181A1C canvas, a #26282C top bar, soft
+ * #2A4372 selections and low-contrast neutral borders.  It only overrides
+ * palette values and a few surface rules; all layout is inherited from Yami.
+ * ------------------------------------------------------------------------- */
+
+@OBSThemeMeta {
+    name: 'DSH Dark';
+    id: 'com.obsproject.Yami.DSH';
+    extends: 'com.obsproject.Yami';
+    author: 'DSH';
+    dark: 'true';
+}
+
+@OBSThemeVars {
+    /* Neutral charcoal scale (replaces Yami's blue-tinted greys). */
+    --grey1: #5A5E65;
+    --grey2: #44484E;
+    --grey3: #34373B;
+    --grey4: #2B2E32;
+    --grey5: #24262A;
+    --grey6: #1B1D20;
+    --grey7: #181A1C;
+    --grey8: #0F1113;
+
+    /* IntelliJ-style blue accents. */
+    --blue1: #9DBCFF;
+    --blue2: #6C98F8;
+    --blue3: #3574F0;
+    --blue4: #2A5EC2;
+    --blue5: #20468E;
+    --blue6: #17325F;
+
+    --bg_window: #181A1C;
+    --bg_base: #181A1C;
+    --bg_preview: #0F1113;
+
+    /* Soft selection blue; brighter blue is reserved for focus/links. */
+    --primary: #2A4372;
+    --primary_light: #34588E;
+    --primary_lighter: #5E8BD0;
+    --primary_dark: #203356;
+    --primary_darker: #192741;
+
+    --text: #C4C8CF;
+    --text_light: #E2E5EA;
+    --text_muted: #878D96;
+    --text_disabled: #61666D;
+    --text_inactive: #C4C8CF;
+
+    --highlight_color: #5E91FF;
+
+    --border_color: #2E3136;
+    --separator_hover: #6F7681;
+
+    --input_bg: #24272B;
+    --input_bg_hover: #2A2D32;
+    --input_bg_focus: #1A1C1F;
+    --input_border: #393D42;
+    --input_border_hover: #555B64;
+    --input_border_focus: #3574F0;
+
+    --button_bg: #24272B;
+    --button_bg_hover: #2F3237;
+    --button_bg_down: #1A1C1F;
+    --button_bg_disabled: #1E2023;
+    --button_border: #2B2E32;
+    --button_border_hover: #4C5159;
+    --button_border_focus: #4C5159;
+
+    --tab_bg: #1E2124;
+    --tab_bg_hover: #2A2D31;
+    --tab_bg_down: #2A4372;
+    --tab_bg_disabled: #1B1D20;
+    --tab_border: #2E3136;
+    --tab_border_hover: #4C5159;
+    --tab_border_focus: #5E91FF;
+    --tab_border_selected: #2A4372;
+
+    --list_item_bg_selected: #2A4372;
+    --list_item_bg_hover: #25282C;
+
+    --scrollbar_handle: #3A3E44;
+    --scrollbar_bg: #181A1C;
+    --scrollbar_hover: #535961;
+    --scrollbar_down: #5C626B;
+    --scrollbar_border: #25282C;
+}
+
+/* A lighter top bar, like the reference screenshot. */
+QMenuBar {
+    background-color: #26282C;
+    border-bottom: 1px solid #2C2F33;
+}
+
+/* Selected rows are a soft blue fill rather than a bright outlined strip. */
+QMenu::item:selected,
+QMenu > QWidget:selected,
+QListView::item:selected,
+QListWidget::item:selected {
+    background-color: #2A4372;
+    border-color: #2A4372;
+}
+
+QMenu::item:selected:hover,
+QListView::item:selected:hover,
+QListWidget::item:selected:hover {
+    background-color: #34588E;
+    border-color: #34588E;
+}
+
+/* Keep the focused selection readable without the old white outline. */
+QMenu::item:focus,
+QListView::item:focus,
+QListWidget::item:focus,
+QMenu::item:selected:focus,
+QListView::item:selected:focus,
+QListWidget::item:selected:focus {
+    border-color: #5E8BD0;
+}
