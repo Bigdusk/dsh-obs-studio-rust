@@ -104,6 +104,12 @@ runtime/obs-studio-rust/  内置的 OBS-Studio-Rust 1.1.1 运行时（含 GPL-2.
 test/                   Node 内置 test runner 测试
 ```
 
+## Windows 11 Media Foundation 虚拟摄像头（可选）
+
+[`mfvcam/`](mfvcam/README.md) 是同一仓库附带的一套独立 Microsoft Media Foundation 虚拟摄像头中继（x64）：OBS 的自带虚拟摄像机负责输出指定场景／来源，`obs-mf-vcam-host.exe` 将共享帧转给 `MFCreateVirtualCamera` 注册的 `OBS推流 (Windows 虚拟摄像头)`。Windows 相机应用、Windows 设置和任意 `Windows.Media.Capture.MediaCapture` 客户端都能把它当普通摄像头枚举／取帧。
+
+它目前是独立安装的手动流程（`mfvcam/install.ps1`，需要一次 UAC；宿主常驻后，在 Windows 相机应用里「更改相机」选择 `OBS推流 (Windows 虚拟摄像头)`），**尚未并入本插件「OBS推流」面板的一键启动按钮**。安装、构建和已知限制见 [`mfvcam/README.md`](mfvcam/README.md)。
+
 ## 开发与验证
 
 ```powershell

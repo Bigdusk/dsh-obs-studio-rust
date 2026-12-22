@@ -1,0 +1,16 @@
+# Visual Studio / MSBuild intermediates
+build/
+src/packages/
+src/VCamSampleSource/x64/
+src/VCamSampleSource/VCamSampleSource/
+*.obj
+*.pdb
+*.ilk
+*.iobj
+*.ipdb
+*.map
+*.tlog
+*.log
+
+# Local test files
+*.png
