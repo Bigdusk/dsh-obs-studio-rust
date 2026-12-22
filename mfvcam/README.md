@@ -50,6 +50,7 @@ OBS 创建 `OBSVirtualCamVideo` 前会先用 `OpenFileMapping` 检查同名 sect
 - 已给公共目录授予 SYSTEM、LocalService、Users、Authenticated Users 所需 ACL。
 - OBS 的 64 位／32 位 `OBS Virtual Camera` COM 注册已补齐（OBS 的 win-dshow 模块只有检测到 32 位注册才会注册「虚拟摄像机」输出）。OBS 当前虚拟摄像机输出为 **场景输出 → 场景**。
 - OBS 内置「虚拟摄像头」配置窗口的音频选项已汉化：补了 `frontend` 与 `win-dshow` 的中文语言键，并把写死的 `Audio Backend` 及下拉选项改成可翻译的 `obs_module_text` key，然后重新构建了 `win-dshow.dll`。OBS 源码补丁在 `patches/obs-vcam-zh-CN.patch`。
+- OBS 主窗口标题改为 `DSH-OBS Studio`，标题栏/任务栏/EXE 图标换成 `assets/dsh-obs-icon.ico`（由 `assets/dsh-obs-icon.png` / `.jpg` 生成，含 16–256 多尺寸）；补丁在 `patches/obs-dsh-branding.patch`。DSH 窗口助手也已更新为识别新标题，否则改名后「OBS推流」页探测不到 OBS。
 - OBS 和 `obs-mf-vcam-host.exe` 正在运行。宿主默认常驻，直到进程被结束或系统重启。
 
 ### 正常使用

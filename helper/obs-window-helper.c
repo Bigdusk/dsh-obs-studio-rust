@@ -9,7 +9,7 @@
  *   unresponsive:<pid>
  *
  * It finds top-level windows (including hidden-to-tray windows) owned by
- * obs64.exe with an OBS Studio / OBS-Studio title, prefers a responsive
+ * obs64.exe with an OBS Studio / OBS-Studio / DSH-OBS Studio title, prefers a responsive
  * instance (newest first), restores/shows it, tries to focus it, and reports
  * whether that succeeded. It never terminates or restarts OBS.
  *
@@ -100,7 +100,8 @@ static BOOL CALLBACK enum_window(HWND hwnd, LPARAM lparam)
     if (GetWindowTextW(hwnd, title, TITLE_CHARS) == 0)
         return TRUE;
     title[TITLE_CHARS - 1] = L'\0';
-    if (!starts_with(title, L"OBS Studio") && !starts_with(title, L"OBS-Studio"))
+    if (!starts_with(title, L"OBS Studio") && !starts_with(title, L"OBS-Studio") &&
+        !starts_with(title, L"DSH-OBS Studio"))
         return TRUE;
 
     /* Match the previous PowerShell probe: one candidate per process. */

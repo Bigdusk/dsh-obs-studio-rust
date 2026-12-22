@@ -12,5 +12,4 @@ src/VCamSampleSource/VCamSampleSource/
 *.tlog
 *.log
 
-# Local test files
-*.png
+# Keep the checked-in icon assets (assets/dsh-obs-icon.png).
