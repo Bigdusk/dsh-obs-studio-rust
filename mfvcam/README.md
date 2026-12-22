@@ -49,6 +49,7 @@ OBS 创建 `OBSVirtualCamVideo` 前会先用 `OpenFileMapping` 检查同名 sect
 - `HKLM\SOFTWARE\Classes\CLSID\{60C1F5D9-FD2E-425B-A023-6FAF86ADF87C}\InprocServer32` 指向公共目录的 DLL。
 - 已给公共目录授予 SYSTEM、LocalService、Users、Authenticated Users 所需 ACL。
 - OBS 的 64 位／32 位 `OBS Virtual Camera` COM 注册已补齐（OBS 的 win-dshow 模块只有检测到 32 位注册才会注册「虚拟摄像机」输出）。OBS 当前虚拟摄像机输出为 **场景输出 → 场景**。
+- OBS 内置「虚拟摄像头」配置窗口的音频选项已汉化：补了 `frontend` 与 `win-dshow` 的中文语言键，并把写死的 `Audio Backend` 及下拉选项改成可翻译的 `obs_module_text` key，然后重新构建了 `win-dshow.dll`。OBS 源码补丁在 `patches/obs-vcam-zh-CN.patch`。
 - OBS 和 `obs-mf-vcam-host.exe` 正在运行。宿主默认常驻，直到进程被结束或系统重启。
 
 ### 正常使用

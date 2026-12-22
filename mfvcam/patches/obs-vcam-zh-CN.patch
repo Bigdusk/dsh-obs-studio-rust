@@ -1,0 +1,71 @@
+diff --git a/frontend/data/locale/zh-CN.ini b/frontend/data/locale/zh-CN.ini
+index 1763f4d2..9cce0a10 100644
+--- a/frontend/data/locale/zh-CN.ini
++++ b/frontend/data/locale/zh-CN.ini
+@@ -650,6 +650,11 @@ Basic.VCam.OutputSelection="输出选择"
+ Basic.VCam.OutputType.Program="程序（默认）"
+ Basic.VCam.OutputSelection.NoSelection="尚未选择此输出类型"
+ Basic.VCam.RestartWarning="虚拟摄像头将重启以应用此变更"
++Basic.VCam.Audio="将音频发送到 OBS 音频麦克风"
++Basic.VCam.AudioTrack="音轨"
++Basic.VCam.AudioDevice="音频设备"
++Basic.VCam.AudioBackend="音频后端"
++Basic.VCam.AudioUnavailable="虚拟摄像头已启动，但没有 OBS 虚拟麦克风；原因请查看日志"
+ Basic.MainMenu.File="文件(&F)"
+ Basic.MainMenu.File.Export="导出(&E)"
+ Basic.MainMenu.File.Import="导入(&I)"
+diff --git a/plugins/win-dshow/data/locale/en-US.ini b/plugins/win-dshow/data/locale/en-US.ini
+index 0161ca53..63d63268 100644
+--- a/plugins/win-dshow/data/locale/en-US.ini
++++ b/plugins/win-dshow/data/locale/en-US.ini
+@@ -46,3 +46,8 @@ Encoder.C985="AVerMedia H.264 Encoder (c985)"
+ Encoder.C353="AVerMedia H.264 Encoder"
+ VirtualCam.AudioDevice="Audio Device"
+ VirtualCam.AudioDevice.Automatic="Automatic (virtual audio cable)"
++VirtualCam.AudioBackend="Audio Backend"
++VirtualCam.AudioBackend.Auto="Auto (WASAPI Low-Latency)"
++VirtualCam.AudioBackend.WASAPILowLatency="WASAPI Low-Latency (IAudioClient3 + Event)"
++VirtualCam.AudioBackend.ASIO="ASIO (Pro Audio / Virtual Cable)"
++VirtualCam.AudioBackend.WASAPILegacy="WASAPI Legacy (100 ms Shared)"
+diff --git a/plugins/win-dshow/data/locale/zh-CN.ini b/plugins/win-dshow/data/locale/zh-CN.ini
+index 775d67ec..fdeacd92 100644
+--- a/plugins/win-dshow/data/locale/zh-CN.ini
++++ b/plugins/win-dshow/data/locale/zh-CN.ini
+@@ -37,3 +37,10 @@ DeactivateWhenNotShowing="当不显示时禁用"
+ Bitrate="码率"
+ Encoder.C985="AVerMedia H.264 编码器 (c985)"
+ Encoder.C353="AVerMedia H.264 编码器"
++VirtualCam.AudioDevice="音频设备"
++VirtualCam.AudioDevice.Automatic="自动（虚拟音频线）"
++VirtualCam.AudioBackend="音频后端"
++VirtualCam.AudioBackend.Auto="自动（WASAPI 低延迟）"
++VirtualCam.AudioBackend.WASAPILowLatency="WASAPI 低延迟（IAudioClient3 + 事件驱动）"
++VirtualCam.AudioBackend.ASIO="ASIO（专业音频／虚拟音频线）"
++VirtualCam.AudioBackend.WASAPILegacy="WASAPI 兼容模式（100 毫秒共享）"
+diff --git a/plugins/win-dshow/virtualcam.c.h b/plugins/win-dshow/virtualcam.c.h
+index 2a14038c..e202355f 100644
+--- a/plugins/win-dshow/virtualcam.c.h
++++ b/plugins/win-dshow/virtualcam.c.h
+@@ -169,14 +169,17 @@ static obs_properties_t *virtualcam_properties(void *data)
+ 		CoUninitialize();
+ 	}
+ 
+-	obs_property_t *b = obs_properties_add_list(props, "audio_backend", "Audio Backend", OBS_COMBO_TYPE_LIST,
++	obs_property_t *b = obs_properties_add_list(props, "audio_backend",
++						    obs_module_text("VirtualCam.AudioBackend"), OBS_COMBO_TYPE_LIST,
+ 						    OBS_COMBO_FORMAT_STRING);
+-	obs_property_list_add_string(b, "Auto (WASAPI Low-Latency)", "auto");
+-	obs_property_list_add_string(b, "WASAPI Low-Latency (IAudioClient3 + Event)", "wasapi_low_latency");
++	obs_property_list_add_string(b, obs_module_text("VirtualCam.AudioBackend.Auto"), "auto");
++	obs_property_list_add_string(b, obs_module_text("VirtualCam.AudioBackend.WASAPILowLatency"),
++				     "wasapi_low_latency");
+ 	if (obs_output_get_display_name("asio_output") != NULL) {
+-		obs_property_list_add_string(b, "ASIO (Pro Audio / Virtual Cable)", "asio");
++		obs_property_list_add_string(b, obs_module_text("VirtualCam.AudioBackend.ASIO"), "asio");
+ 	}
+-	obs_property_list_add_string(b, "WASAPI Legacy (100 ms Shared)", "wasapi_legacy");
++	obs_property_list_add_string(b, obs_module_text("VirtualCam.AudioBackend.WASAPILegacy"),
++				     "wasapi_legacy");
+ 	return props;
+ }
+ 
