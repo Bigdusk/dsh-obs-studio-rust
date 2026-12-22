@@ -13,7 +13,7 @@
 - `Windows.Media.Capture.MediaCapture.InitializeAsync` 按该设备 id 初始化成功；`MediaFrameReader` 3 秒收到 83～90 帧。
 - 用 Media Foundation `IMFSourceReader` 读取 120 帧成功，约 30 fps，帧时间戳约每 33 ms 一帧。
 - 结束 `obs-mf-vcam-host.exe` 后设备从枚举里消失；重新启动宿主后恢复。
-- 宿主运行中先停止再启动 OBS 内置虚拟摄像机，以及关闭并重启整个 OBS：OBS 都能重新启动虚拟摄像机，宿主会自动 `Reattached to OBS virtual camera` 并继续 publish（MediaCapture 重连后仍读到 90 帧 / 3 秒）。此前宿主一直持有旧 `OBSVirtualCamVideo` 映射会让 OBS 报 `starting virtual-output failed`，现已修复。
+- 宿主运行中先停止再启动 OBS 内置虚拟摄像机，以及关闭并重启整个 OBS：OBS 都能重新启动虚拟摄像机，宿主会自动输出 `已重新连接到 OBS 虚拟摄像机` 并继续发送帧（MediaCapture 重连后仍读到 90 帧 / 3 秒）。此前宿主一直持有旧 `OBSVirtualCamVideo` 映射会让 OBS 报 `starting virtual-output failed`，现已修复。
 - 修复上游 `MediaStream::SetStreamState` 的 `if (_state = value)`（赋值而不是比较）后，`直播伴侣` 的 `MediaSDK_Server.exe` 不再反复重试初始化；实测 0.7 秒内预览区约 50% 的非黑像素发生变化，说明直播伴侣已收到连续更新的画面。
 - 用 `FrameServer` 崩溃转储定位并修掉了两个问题：只读映射上做 `InterlockedCompareExchange64` 导致访问冲突；以及示例里 `PKSIDENTIFIER_ToString` 对 Frame Server 查询的属性缓冲区不安全。修复后的 DLL 已通过上述测试。
 
@@ -54,7 +54,7 @@ OBS 创建 `OBSVirtualCamVideo` 前会先用 `OpenFileMapping` 检查同名 sect
 ### 正常使用
 
 1. 启动 OBS（`OBS推流` 页面或直接运行 OBS）。在 OBS 里确认「启动虚拟摄像机」已经启用；要改变画面，点「配置虚拟摄像头」把输出类型设为 `场景` / `来源` 并选择目标，然后重启虚拟摄像机输出。
-2. 运行 `C:\Users\Public\Documents\OBSMFVirtualCamera\obs-mf-vcam-host.exe`（双击即可，保持窗口运行；有 `READY ...` 输出）。本机已有后台宿主在跑，不用重复启动。
+2. 运行 `C:\Users\Public\Documents\OBSMFVirtualCamera\obs-mf-vcam-host.exe`（双击即可，保持窗口运行；会显示 `已就绪: 名称=... 画面=...`）。本机已有后台宿主在跑，不用重复启动。
 3. 打开 Windows「相机」应用，点右上角的「更改相机」，选 **OBS推流 (Windows 虚拟摄像头)**。Windows 设置 → 蓝牙和其他设备 → 摄像头 / 隐私和安全性 → 相机里也能看到它（系统枚举名为 `OBS推流 (Windows 虚拟摄像头)`）。
 4. 结束宿主进程（关闭控制台窗口，或 `Stop-Process -Name obs-mf-vcam-host`）后设备会从系统枚举里消失。
 

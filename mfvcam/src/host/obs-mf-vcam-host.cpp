@@ -10,6 +10,7 @@
 
 #include <stdio.h>
 #include <wchar.h>
+#include <locale.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string>
@@ -54,10 +55,10 @@ void PrintError(const wchar_t* what, HRESULT hr)
     if (message) {
         size_t length = wcslen(message);
         while (length > 0 && (message[length - 1] == L'\r' || message[length - 1] == L'\n')) message[--length] = L'\0';
-        fwprintf(stderr, L"%ls failed: 0x%08X %ls\n", what, static_cast<unsigned>(hr), message);
+        fwprintf(stderr, L"%ls 失败: 0x%08X %ls\n", what, static_cast<unsigned>(hr), message);
         LocalFree(message);
     } else {
-        fwprintf(stderr, L"%ls failed: 0x%08X\n", what, static_cast<unsigned>(hr));
+        fwprintf(stderr, L"%ls 失败: 0x%08X\n", what, static_cast<unsigned>(hr));
     }
     fflush(stderr);
 }
@@ -165,8 +166,8 @@ struct FeedPublisher {
 void PrintUsage()
 {
     fwprintf(stderr,
-        L"Usage: obs-mf-vcam-host.exe [--name FRIENDLY_NAME] [--wait-ms N] [--seconds N]\n"
-        L"OBS must have its built-in Virtual Camera running (output to Program/Scene/Source).\n");
+        L"用法: obs-mf-vcam-host.exe [--name 显示名称] [--wait-ms 毫秒] [--seconds 秒]\n"
+        L"需要先在 OBS 中启动内置「虚拟摄像机」，输出类型可选程序／场景／来源。\n");
 }
 
 } // namespace
@@ -174,6 +175,9 @@ void PrintUsage()
 int wmain(int argc, wchar_t** argv)
 {
     SetConsoleOutputCP(CP_UTF8);
+    // Wide printf converts through the C locale. Without this, the Chinese
+    // friendly name and log messages are written as "??" (or dropped).
+    setlocale(LC_ALL, ".UTF8");
     SetConsoleCtrlHandler(ConsoleCtrlHandler, TRUE);
 
     std::wstring friendlyName = kDefaultFriendlyName;
@@ -213,7 +217,7 @@ int wmain(int argc, wchar_t** argv)
     hr = MFIsVirtualCameraTypeSupported(MFVirtualCameraType_SoftwareCameraSource, &supported);
     if (FAILED(hr) || !supported) {
         if (SUCCEEDED(hr)) hr = HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED);
-        PrintError(L"Media Foundation virtual camera support", hr);
+        PrintError(L"检查 Media Foundation 虚拟摄像头支持", hr);
         MFShutdown();
         if (comInitialized) CoUninitialize();
         return 1;
@@ -232,8 +236,8 @@ int wmain(int argc, wchar_t** argv)
         }
         if (GetTickCount64() - waitStart >= waitMs) {
             fwprintf(stderr,
-                L"Timed out waiting for OBS virtual-camera shared memory. "
-                L"Start OBS's built-in Virtual Camera first (choose Program/Scene/Source).\n");
+                L"等待 OBS 虚拟摄像机共享内存超时。"
+                L"请先在 OBS 中启动「虚拟摄像机」（输出类型选程序／场景／来源）。\n");
             MFShutdown();
             if (comInitialized) CoUninitialize();
             return 3;
@@ -244,7 +248,7 @@ int wmain(int argc, wchar_t** argv)
     auto* obs = static_cast<ObsQueueHeader*>(queueView);
     while (obs->state != kObsQueueReady || obs->cx == 0 || obs->cy == 0) {
         if (GetTickCount64() - waitStart >= waitMs) {
-            fwprintf(stderr, L"OBS virtual-camera queue did not become ready.\n");
+            fwprintf(stderr, L"OBS 虚拟摄像机共享帧队列未就绪。\n");
             UnmapViewOfFile(queueView);
             CloseHandle(queueMapping);
             return 3;
@@ -254,7 +258,7 @@ int wmain(int argc, wchar_t** argv)
     const UINT width = obs->cx;
     const UINT height = obs->cy;
     if (width < 2 || height < 2 || width > 8192 || height > 8192 || obs->interval == 0 || (width & 1) || (height & 1)) {
-        fwprintf(stderr, L"Unsupported OBS virtual-camera frame geometry: %ux%u, interval=%llu\n",
+        fwprintf(stderr, L"不支持的 OBS 虚拟摄像机画面尺寸: %ux%u, interval=%llu\n",
                  width, height, static_cast<unsigned long long>(obs->interval));
         return 4;
     }
@@ -265,7 +269,7 @@ int wmain(int argc, wchar_t** argv)
     FeedPublisher feed;
     hr = feed.Create(width, height, fps, 1);
     if (FAILED(hr)) {
-        PrintError(L"Create frame feed", hr);
+        PrintError(L"创建帧中继文件", hr);
         return 5;
     }
 
@@ -289,7 +293,7 @@ int wmain(int argc, wchar_t** argv)
         return 6;
     }
 
-    wprintf(L"READY name=\"%ls\" source=%ux%u@%ufps frames=%u\n",
+    wprintf(L"已就绪: 名称=\"%ls\" 画面=%ux%u@%ufps 每帧字节=%u\n",
             friendlyName.c_str(), width, height, fps, frameBytes);
     fflush(stdout);
 
@@ -316,7 +320,7 @@ int wmain(int argc, wchar_t** argv)
             HANDLE mapping = OpenFileMappingW(FILE_MAP_READ, FALSE, kObsQueueName);
             if (!mapping) {
                 if (!waitingLogged) {
-                    wprintf(L"Waiting for OBS virtual camera to restart...\n");
+                    wprintf(L"OBS 虚拟摄像机已停止，正在等待它重新启动...\n");
                     fflush(stdout);
                     waitingLogged = true;
                 }
@@ -373,7 +377,7 @@ int wmain(int argc, wchar_t** argv)
         } else if (now - lastWriterTick > 1500) {
             // Also catches an OBS crash, which leaves the old section's state
             // at READY because its writer never ran cleanup.
-            fwprintf(stderr, L"OBS virtual-camera writer stopped; reconnecting...\n");
+            fwprintf(stderr, L"OBS 虚拟摄像机停止写入，正在重新连接...\n");
             UnmapViewOfFile(queueView);
             queueView = nullptr;
             CloseHandle(queueMapping);
@@ -383,7 +387,7 @@ int wmain(int argc, wchar_t** argv)
         }
 
         if (waitingLogged) {
-            wprintf(L"Reattached to OBS virtual camera\n");
+            wprintf(L"已重新连接到 OBS 虚拟摄像机\n");
             fflush(stdout);
             waitingLogged = false;
         }
@@ -404,8 +408,8 @@ int wmain(int argc, wchar_t** argv)
 
     if (geometryChanged) {
         fwprintf(stderr,
-            L"OBS virtual-camera output format changed (this host was %ux%u@%ufps). "
-            L"Restart obs-mf-vcam-host.exe to pick up the new format.\n",
+            L"OBS 虚拟摄像机输出格式已变化（本宿主启动时为 %ux%u@%ufps）。"
+            L"请重新启动 obs-mf-vcam-host.exe 以使用新格式。\n",
             width, height, fps);
     }
     feed.Stop();
@@ -415,6 +419,6 @@ int wmain(int argc, wchar_t** argv)
     if (queueMapping) CloseHandle(queueMapping);
     MFShutdown();
     if (comInitialized) CoUninitialize();
-    fwprintf(stderr, L"Stopped.\n");
+    fwprintf(stderr, L"已停止。\n");
     return geometryChanged ? 7 : 0;
 }
