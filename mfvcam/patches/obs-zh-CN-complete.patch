@@ -1,0 +1,840 @@
+diff --git a/frontend/data/locale/en-US.ini b/frontend/data/locale/en-US.ini
+index 11a42de5..45b59442 100644
+--- a/frontend/data/locale/en-US.ini
++++ b/frontend/data/locale/en-US.ini
+@@ -2123,3 +2123,4 @@ Basic.PortraitCanvas.Scaling="Scaling:"
+ Basic.PortraitCanvas.ScaleFill="Fill (Center Crop)"
+ Basic.PortraitCanvas.ScaleFit="Fit (Letterbox)"
+ Basic.PortraitCanvas.Inactive="Companion canvas disabled"
++Auth.WindowTitle="Auth"
+diff --git a/frontend/data/locale/zh-CN.ini b/frontend/data/locale/zh-CN.ini
+index 1763f4d2..1fbd9114 100644
+--- a/frontend/data/locale/zh-CN.ini
++++ b/frontend/data/locale/zh-CN.ini
+@@ -650,6 +650,11 @@ Basic.VCam.OutputSelection="输出选择"
+ Basic.VCam.OutputType.Program="程序（默认）"
+ Basic.VCam.OutputSelection.NoSelection="尚未选择此输出类型"
+ Basic.VCam.RestartWarning="虚拟摄像头将重启以应用此变更"
++Basic.VCam.Audio="将音频发送到 OBS 音频麦克风"
++Basic.VCam.AudioTrack="音轨"
++Basic.VCam.AudioDevice="音频设备"
++Basic.VCam.AudioBackend="音频后端"
++Basic.VCam.AudioUnavailable="虚拟摄像头已启动，但没有 OBS 虚拟麦克风；原因请查看日志"
+ Basic.MainMenu.File="文件(&F)"
+ Basic.MainMenu.File.Export="导出(&E)"
+ Basic.MainMenu.File.Import="导入(&I)"
+@@ -1408,3 +1413,444 @@ EncoderMissing.NVENC.Reason.DriverOutdated="驱动程序过时"
+ EncoderMissing.NVENC.Reason.NoSupportedDevices="未找到支持 NVENC 的 NVIDIA 设备"
+ EncoderMissing.NVENC.Reason.SessionLimitExceeded="已超出编码器会话限制"
+ EncoderMissing.NVENC.Reason.AV1Unsupported="该系统的所有 NVIDIA GPU 均不支持 AV1 编码。"
++AlreadyRunning.InstanceDetails="OBS 已在运行（PID %1，显示器 %2）。"
++AlreadyRunning.Unknown="未知"
++CrashHandling.Labels.LocalNotice="崩溃报告已保存到您的计算机，尚未上传。要报告此崩溃，请在 <a href='https://github.com/obs-rust/obs-studio/issues/new/choose'>github.com/obs-rust/obs-studio/issues</a> 提交新问题并附上崩溃报告。"
++CrashHandling.Checkbox.OpenFolder="打开崩溃报告所在的文件夹"
++Basic.AutoConfig.ForkNotice="<b>独立的抗议性分支，并非上游 OBS Studio。</b><br>OBS-Studio-Rust 是 OBS Studio 的独立抗议性分支，使用 Rust 重建，并修复了长期存在的上游错误。它与 OBS Project 无关联，亦未得到其认可或由其维护。报告错误和获取帮助：<a href='https://github.com/obs-rust/obs-studio/issues'>github.com/obs-rust/obs-studio</a>。"
++Basic.AutoConfig.StartPage.Title="您将如何使用 OBS-Studio-Rust？"
++Basic.AutoConfig.StartPage.UsageSteps="选择直播、录制，或两者都用。"
++Basic.AutoConfig.StartPage.WillStream="我要直播"
++Basic.AutoConfig.StartPage.WillStream.Description="选择视频设置，然后选择直播服务。输入推流密钥或连接账号。可选的短带宽测试有助于选择码率和分辨率。"
++Basic.AutoConfig.StartPage.WillRecord="我要录制"
++Basic.AutoConfig.StartPage.WillRecord.Description="我们会测试编码器，并尽可能选择高质量的录制设置。"
++Basic.AutoConfig.StartPage.VirtualCam="仅虚拟摄像头"
++Basic.AutoConfig.StartPage.VirtualCam.Description="不进行测试。保持当前画布分辨率和 30 帧/秒。"
++Basic.AutoConfig.StartPage.Latency="这些选择不会改变缓冲或延迟。"
++Basic.AutoConfig.VideoPage.Latency="延迟"
++Basic.AutoConfig.VideoPage.Latency.Standard="标准（推荐）"
++Basic.AutoConfig.VideoPage.Latency.StandardDescription="保留当前的延迟设置，以获得通常的画质和缓冲。"
++Basic.AutoConfig.VideoPage.Latency.Low="低延迟（互动直播）"
++Basic.AutoConfig.VideoPage.Latency.LowDescription="在相同码率下可能会降低画质。较短的音频缓冲可能会让繁忙的系统出现音频中断。"
++Basic.AutoConfig.TestPage.Result.RecordingProbeFailed="您的编码器无法同时运行两个会话，因此录制将使用直播编码器。"
++Basic.AutoConfig.TestPage.Result.LatencyHelp="<a href='https://github.com/obs-rust/obs-studio/blob/master/docs/latency-and-buffering.md'>哪些因素会影响延迟？</a>"
++Basic.AutoConfig.TestPage.Result.LowLatencyAudio="低延迟音频缓冲（重启后对所有配置文件生效）"
++Basic.AutoConfig.TestPage.Result.On="开"
++Basic.AutoConfig.TestPage.Result.Off="关"
++Basic.AutoConfig.TestPage.Result.ChangeHeader="将保存的设置（当前 → 新）："
++Basic.AutoConfig.TestPage.Result.Change="%1 → %2"
++Basic.AutoConfig.TestPage.Result.SwitchOutputMode="将输出模式从高级切换为简单，使这些结果生效"
++Basic.AutoConfig.TestPage.Result.AdvancedOutputNotice="编码器、视频码率和录制质量更改仅在简单模式下生效。视频及任何直播服务更改在任一模式下都会生效。"
++Basic.AutoConfig.TestPage.Result.NotSet="未设置"
++Basic.AutoConfig.TestPage.Result.SavedKey="已保存的密钥"
++Basic.AutoConfig.TestPage.Result.NewKey="新密钥"
++Basic.AutoConfig.TestPage.Result.MultitrackFallback="使用多轨视频时，由服务选择直播编码器、码率和分辨率。"
++Basic.AutoConfig.TestPage.Result.MultitrackTargetBitrate="多轨视频目标码率"
++Basic.AutoConfig.TestScope="我们会在直播或录制时测试您的编码器。只有直播才会提供上传带宽测试。"
++Basic.Stats.AudioBackend="音频后端"
++Basic.Tools.LowLatencyAudioOutputs="低延迟音频输出..."
++Updater.DownloadUpdate="下载更新"
++Updater.NoUpdatesAvailable.Details="目前没有可用更新。\n\n当前版本：%1（%2）"
++Undo.Filters.Paste.MultipleDestinations="将滤镜从“%1”复制到 %2 个源"
++Undo.ShowTransition.Multiple="在 %1 个源上显示转场"
++Undo.HideTransition.Multiple="在 %1 个源上隐藏转场"
++Output.RtmpsFallback.Title="正在以未加密方式直播（RTMP）"
++Output.RtmpsFallback.Message="OBS 无法与服务器建立加密连接（RTMPS）。\n\nOBS 改为向 %1 发送未加密的直播流。要阻止推流启动，请选择“取消”；要加密推流，请检查您的网络或防火墙是否允许 443 端口连接。"
++Output.RtmpsFallback.NoRootCerts="OBS 找不到系统受信任的证书，因此无法与服务器建立安全连接（RTMPS）。\n\nOBS 改为通过 RTMP 向 %1 发送未加密的直播流。要加密推流，请安装系统的 CA 证书包并重新开始推流；要阻止推流启动，请选择“取消”。"
++Output.RtmpsFallback.Tray="正在以未加密方式直播（RTMP）：加密连接失败。"
++LogUploadDialog.Labels.LocalNotice="日志文件不会上传，它们会保留在您的计算机上。要报告问题，请在 <a href='https://github.com/obs-rust/obs-studio/issues/new/choose'>github.com/obs-rust/obs-studio/issues</a> 提交新问题并附上日志文件。"
++LogUploadDialog.Labels.Description.LocalFile="已打开该文件所在的文件夹。请将此文件附加到 https://github.com/obs-rust/obs-studio/issues/new/choose 的新问题中"
++LogUploadDialog.Buttons.ShowLogFile="显示日志文件"
++LogUploadDialog.Buttons.CopyPath="复制文件路径"
++Remux.DuplicateTargetsTitle="目标文件重复"
++Remux.DuplicateTargets="有多个录制会被重封装到这些相同的目标文件中，最终只会保留最后一个结果。请更改目标文件，使每个目标文件都不同。"
++MissingSourceTypes.Title="缺失的源类型"
++MissingSourceTypes.Text="此场景集合包含当前版本 OBS 无法显示的源。它们的设置会保留，并在提供这些源的版本中重新出现。<ul>%1</ul>"
++MissingSourceTypes.Browser="<li><b>浏览器</b>（%1 个源）：此版本的 OBS 尚未包含浏览器源。如需叠加层或提醒框，请在网页浏览器中打开该页面，并使用“窗口采集”源添加它。</li>"
++MissingSourceTypes.VLC="<li><b>VLC 视频源</b>（%1 个源）：未加载 VLC 插件。请安装 VLC，或改用“媒体源”。</li>"
++MissingSourceTypes.Plugin="<li><code>%1</code>（%2 个源）：未加载提供此源类型的插件。</li>"
++Deinterlacing.Retro="复古"
++Deinterlacing.Blend="混合"
++Deinterlacing.Blend2x="混合 2x"
++Deinterlacing.Linear="线性"
++Deinterlacing.Linear2x="线性 2x"
++Deinterlacing.Yadif="Yadif"
++Deinterlacing.Yadif2x="Yadif 2x"
++Basic.StatusBar.HotkeysDeclined="全局快捷键仅在 OBS 处于焦点时有效：您的桌面的快捷键对话框被拒绝了。请参阅 设置 > 快捷键。"
++Basic.StatusBar.HotkeysClosed="全局快捷键仅在 OBS 处于焦点时有效：您的桌面已关闭 OBS 的快捷键。请参阅 设置 > 快捷键。"
++Basic.StatusBar.GpuStatus="GPU"
++Basic.StatusBar.GpuStatus.Title="GPU 加速"
++Basic.StatusBar.GpuStatus.Green="正在使用 GPU 渲染。"
++Basic.StatusBar.GpuStatus.Yellow="未检测到 GPU；OBS 正在使用 CPU 渲染。"
++Basic.StatusBar.GpuStatus.Red="OBS 未使用 GPU，或无法流畅渲染。"
++Basic.StatusBar.GpuStatus.Adapter="当前适配器："
++Basic.StatusBar.GpuStatus.Detected="检测到的 GPU："
++Basic.StatusBar.GpuStatus.Causes="可能的原因："
++Basic.StatusBar.GpuStatus.Summary.InitFailed="图形初始化失败，因此 OBS 无法渲染视频。请查看日志中的图形错误。"
++Basic.StatusBar.GpuStatus.Summary.OverBudget="每帧渲染耗时 %1 毫秒，而预算为 %2 毫秒（%3）；画面可能会卡顿。"
++Basic.StatusBar.GpuStatus.Summary.Green="正在使用 %1 渲染。"
++Basic.StatusBar.GpuStatus.Summary.Unused="已检测到您的 GPU（%1），但 OBS 未使用其驱动。正在使用 CPU（%2）渲染；画面可能会卡顿。"
++Basic.StatusBar.GpuStatus.Summary.NoGpu="未检测到 GPU，OBS 正在使用 CPU（%1）渲染；画面可能会卡顿。"
++Basic.StatusBar.GpuStatus.Cause.Sandbox="OBS 运行在缺少厂商 EGL/GLX 库或 egl-wayland 外部平台配置（__EGL_EXTERNAL_PLATFORM_CONFIG_DIRS）的沙盒或容器（Flatpak、AppImage、Nix FHS 封装）中。"
++Basic.StatusBar.GpuStatus.Cause.Driver="缺少 GPU 驱动，或其用户空间库与已加载的内核驱动不匹配。"
++Basic.StatusBar.GpuStatus.Cause.RenderNode="缺少 /dev/dri 渲染节点，或 OBS 无法访问它（日志：“Unable to open DRM render node.”）。"
++Basic.StatusBar.GpuStatus.Log="来自日志："
++Basic.StatusBar.Gpu.Usage="GPU：%1%"
++Basic.StatusBar.Gpu.Unavailable="GPU：不可用"
++Basic.StatusBar.Gpu.UsageIntegrated="iGPU：%1%"
++Basic.StatusBar.Gpu.UsageDiscrete="dGPU：%1%"
++Basic.StatusBar.Gpu.UsageIndexed="GPU%1：%2%"
++Basic.StatusBar.Gpu.UnavailableIntegrated="iGPU：不可用"
++Basic.StatusBar.Gpu.UnavailableDiscrete="dGPU：不可用"
++Basic.StatusBar.Gpu.UnavailableIndexed="GPU%1：不可用"
++Basic.StatusBar.Gpu.Software="CPU 渲染"
++Basic.StatusBar.Gpu.NoSource="此 GPU 没有可用的利用率来源。"
++Basic.StatusBar.Gpu.Stale="GPU 读数更新滞后。"
++Basic.StatusBar.Gpu.Title="图形渲染"
++Basic.StatusBar.GpuInspector.Title="GPU 检查器"
++Basic.StatusBar.GpuInspector.Section.SystemGpus="系统 GPU（实时 · 1 秒）"
++Basic.StatusBar.GpuInspector.Section.SplitGpu="分载 GPU / PCIe 卸载"
++Basic.StatusBar.GpuInspector.Offload.Active="已启用"
++Basic.StatusBar.GpuInspector.Offload.Inactive="未启用"
++Basic.StatusBar.GpuInspector.Offload.Latency="复制延迟"
++Basic.StatusBar.GpuInspector.Offload.Throughput="PCIe 吞吐量"
++Basic.StatusBar.GpuInspector.Offload.Dropped="已丢弃"
++Basic.StatusBar.GpuInspector.Offload.Enable="将硬件编码卸载到副 GPU"
++Basic.StatusBar.GpuInspector.Offload.TargetGpu="编码 GPU："
++Basic.StatusBar.GpuInspector.Offload.AutoTarget="自动（副 GPU）"
++Basic.StatusBar.GpuInspector.Offload.Policy="传输："
++Basic.StatusBar.GpuInspector.Offload.PolicyAuto="自动（SM 与 PCIe 比较）"
++Basic.StatusBar.GpuInspector.Offload.PolicyRaw="复制引擎原始模式（不占用 SM）"
++Basic.StatusBar.GpuInspector.Offload.PolicyYuv="预转换 NV12/P010（节省 PCIe）"
++Basic.StatusBar.GpuInspector.Offload.SaturationBanner="主 GPU 已饱和（>95%），而副 GPU 处于空闲状态。启用下方的分载 GPU 卸载，将硬件编码转移到副 GPU。"
++Basic.StatusBar.GpuInspector.Offload.SaturationTooltip="提示：主 GPU 已饱和（>95%），而副 GPU 处于空闲状态；可以考虑 GPU 分载卸载。"
++Basic.StatusBar.GpuInspector.Section.Engines="活动 GPU 引擎"
++Basic.StatusBar.GpuInspector.Section.TopConsumers="GPU 占用前列"
++Basic.StatusBar.GpuInspector.Section.FlameGraph="实时 GPU 火焰图"
++Basic.StatusBar.GpuInspector.FlameGraph.Subtitle="展开以查看各通道的 GPU 耗时（折叠时无额外开销）"
++Basic.StatusBar.GpuInspector.FlameGraph.Placeholder="有数据后，实时 GPU 火焰图会显示在这里。"
++Basic.StatusBar.GpuInspector.FlameGraph.Pause="暂停"
++Basic.StatusBar.GpuInspector.FlameGraph.Resume="继续"
++Basic.StatusBar.GpuInspector.FlameGraph.Ema60="60 帧平均"
++Basic.StatusBar.GpuInspector.FlameGraph.ResetZoom="重置缩放"
++Basic.StatusBar.GpuInspector.FlameGraph.ShowBudget="显示帧预算"
++Basic.StatusBar.GpuInspector.FlameGraph.Waiting="正在等待首个 GPU 帧…"
++Basic.StatusBar.GpuInspector.FlameGraph.Headline="OBS 每帧 GPU 耗时 %1 毫秒 · 相当于 %2% 的帧预算（%3 毫秒）"
++Basic.StatusBar.GpuInspector.FlameGraph.TopPasses="按自身耗时排序的通道"
++Basic.StatusBar.GpuInspector.FlameGraph.EncodeLane="硬件编码"
++Basic.StatusBar.GpuInspector.FlameGraph.TransferLane="跨 GPU 传输（PCIe 卸载）"
++Basic.StatusBar.GpuInspector.FlameGraph.HoverHint="将鼠标悬停在条形上可查看 GPU 自身/总耗时与显存；点击可缩放子树。"
++Basic.StatusBar.GpuInspector.FlameGraph.ActiveNotice="展开时启用 GPU 通道计时；折叠后立即停止。"
++Basic.StatusBar.GpuInspector.FlameGraph.PausedNotice="已暂停 — GPU 通道计时器已停止（计时器开销为 0%）。"
++Basic.StatusBar.GpuInspector.FlameGraph.IdleNotice="空闲 — GPU 通道计时器已关闭。"
++Basic.StatusBar.GpuInspector.FlameGraph.Unsupported="当前图形后端不支持各通道独立 GPU 计时。"
++Basic.StatusBar.GpuInspector.CopyDiagnostics="复制诊断信息"
++Basic.StatusBar.GpuInspector.IdleDgpu.Banner="OBS 正在使用集成 GPU 渲染，而独立 GPU 处于空闲状态。将 OBS 切换到独立 GPU 可能改善合成和编码余量。"
++Basic.StatusBar.GpuInspector.IdleDgpu.Tooltip="提示：OBS 正在使用集成 GPU，而独立 GPU 处于空闲状态。"
++Basic.StatusBar.GpuInspector.IdleDgpu.HowToSwitch="如何切换 GPU"
++Basic.StatusBar.GpuInspector.IdleDgpu.Instructions="请在操作系统的图形首选项中为 OBS 选择独立 GPU，或使用驱动程序的独立 GPU 卸载设置启动 OBS，然后重启 OBS。注意：某些混合显卡笔记本电脑上的“显示器采集”需要 GPU 连接至内置显示屏。"
++Basic.StatusBar.GpuInspector.Badge.Obs="OBS"
++Basic.StatusBar.GpuInspector.Badge.ObsActive="OBS 活动"
++Basic.StatusBar.GpuInspector.Badge.Capture="采集"
++Basic.StatusBar.GpuInspector.Badge.Composite="合成"
++Basic.StatusBar.GpuInspector.Badge.Encode="编码"
++Basic.StatusBar.GpuInspector.Role.Integrated="iGPU"
++Basic.StatusBar.GpuInspector.Role.Discrete="dGPU"
++Basic.StatusBar.GpuInspector.Engine.3D="3D"
++Basic.StatusBar.GpuInspector.Engine.Renderer="渲染器"
++Basic.StatusBar.GpuInspector.Engine.Tiler="瓦片器"
++Basic.StatusBar.GpuInspector.Engine.Compute="计算"
++Basic.StatusBar.GpuInspector.Engine.VideoEncode="视频编码"
++Basic.StatusBar.GpuInspector.Engine.VideoDecode="视频解码"
++Basic.StatusBar.GpuInspector.Engine.VideoUnified="视频（编码/解码）"
++Basic.StatusBar.GpuInspector.Engine.Copy="复制"
++Basic.StatusBar.GpuInspector.Scope.SameUser="仅同一用户的进程"
++Basic.StatusBar.GpuInspector.Scope.Sandboxed="仅 OBS（沙盒）"
++Basic.StatusBar.GpuInspector.Scope.ExcludesMediaEngine="GPU（3D/计算；不含媒体引擎）"
++Basic.StatusBar.GpuInspector.Scope.Unavailable="GPU 遥测不可用"
++Basic.StatusBar.GpuInspector.Vram.BudgetHigh="显存预算压力大"
++Basic.StatusBar.GpuInspector.Tooltip.Footer="点击查看明细和实时 GPU 火焰图"
++Basic.StatusBar.GpuInspector.Label.Total="总计"
++Basic.StatusBar.GpuInspector.Label.WholeGpu="整个 GPU"
++Basic.StatusBar.GpuInspector.Label.Obs="OBS"
++Basic.StatusBar.GpuInspector.Label.Other="其他"
++Basic.StatusBar.GpuInspector.Label.Vram="显存"
++Basic.StatusBar.UpdateAvailable="有可用更新（v%1）"
++Basic.StatusBar.UpdateAvailable.Tooltip="当前版本：%1\n可用版本：%2（%3）\n点击更新"
++Basic.TransformWindow.PositionX="X"
++Basic.TransformWindow.PositionY="Y"
++Basic.Settings.General.ChannelName.nightly="每夜版"
++Basic.Settings.General.ChannelDescription.nightly="维护者认证前的每日构建。版本更新、测试较少"
++Basic.Settings.Stream.TTVAddon.BTTV="BetterTTV"
++Basic.Settings.Stream.TTVAddon.FFZ="FrankerFaceZ"
++Basic.Settings.Stream.MultitrackVideoDisableBFrames="禁用 B 帧（延迟更低；可能不符合服务推荐的设置）"
++Basic.Settings.Stream.MultitrackVideoDisableBFrames.ToolTip="将每个带 B 帧设置的增强广播视频编码器的 B 帧设为 0，包括 NVENC、AMF、Quick Sync、VAAPI 和 x264。NVENC 超高质量仍强制至少 4 个 B 帧，日志会显示编码器实际使用的值。"
++Basic.Settings.Stream.MultitrackVideoDisableLookahead="禁用前瞻（延迟更低；可能不符合服务推荐的设置）"
++Basic.Settings.Stream.MultitrackVideoDisableLookahead.ToolTip="在各编码器自己的设置中关闭前瞻。NVENC 会清除 lookahead。AMF 会清除预分析。Quick Sync 使用超低延迟。x264 使用 zerolatency 调优。日志会显示设置的值。"
++Basic.Settings.Stream.MultitrackVideoPreset="预设"
++Basic.Settings.Stream.MultitrackVideoPreset.ToolTip="以各编码器自己的预设把该速度应用到每个增强广播视频编码器。NVENC 使用 P1–P7。Quick Sync 使用 TU7–TU1。AMF 使用 speed、balanced 或 quality。x264 使用 ultrafast 到 veryslow。服务仍会分配编码阶梯，不会看到此选择。直播开始时应用。"
++Basic.Settings.Stream.MultitrackVideoPreset.Service="使用服务预设"
++Basic.Settings.Stream.MultitrackVideoPreset.p1="最快"
++Basic.Settings.Stream.MultitrackVideoPreset.p2="更快"
++Basic.Settings.Stream.MultitrackVideoPreset.p3="快"
++Basic.Settings.Stream.MultitrackVideoPreset.p4="中等"
++Basic.Settings.Stream.MultitrackVideoPreset.p5="慢"
++Basic.Settings.Stream.MultitrackVideoPreset.p6="更慢"
++Basic.Settings.Stream.MultitrackVideoPreset.p7="最慢"
++Basic.Settings.Stream.MultitrackVideoTune="调优"
++Basic.Settings.Stream.MultitrackVideoTune.ToolTip="用各编码器自己的调优选项应用此调优。NVENC 使用其调优名称。当编码器不支持“超高质量”时，它会回退到“高质量”，而 NVENC 对“超高质量”仍强制至少 4 个 B 帧。Quick Sync 使用 normal、low 或 ultra-low latency。x264 对低延迟选项使用 zerolatency。AMF 没有调优控制。直播开始时应用。"
++Basic.Settings.Stream.MultitrackVideoTune.Service="使用服务调优"
++Basic.Settings.Stream.MultitrackVideoTune.uhq="超高质量"
++Basic.Settings.Stream.MultitrackVideoTune.hq="高质量"
++Basic.Settings.Stream.MultitrackVideoTune.ll="低延迟"
++Basic.Settings.Stream.MultitrackVideoTune.ull="超低延迟"
++Basic.Settings.Stream.MultitrackVideoPreviewLadder="预览编码阶梯"
++Basic.Settings.Stream.MultitrackVideoPreviewLadder.ToolTip="向服务询问它为此页面上的设置会分配哪些视频编码。此操作不会开始直播。下次开始直播时，服务可能分配不同的编码阶梯。"
++Basic.Settings.Stream.MultitrackVideoLadder.Help="服务会在您开始直播时分配此编码阶梯。预览显示当前页面上的设置现在会得到哪些结果。"
++Basic.Settings.Stream.MultitrackVideoLadder.Fetching="正在向服务请求编码阶梯…"
++Basic.Settings.Stream.MultitrackVideoLadder.Stale="预览后这些设置已更改。请再次预览，以查看它们现在会得到的编码阶梯。"
++Basic.Settings.Stream.MultitrackVideoLadder.NeedKey="请连接账号或输入推流密钥，然后再次预览。"
++Basic.Settings.Stream.MultitrackVideoLadder.CustomNeedsOverride="自定义 RTMP 使用配置覆盖作为编码阶梯。请启用覆盖并粘贴配置以预览。"
++Basic.Settings.Stream.MultitrackVideoLadder.Summary="配置 %1，获取于 %2。<br/>视频总码率 %3 Kbps。下次直播可能有所不同。"
++Basic.Settings.Stream.MultitrackVideoLadder.SummaryNoBitrate="配置 %1，获取于 %2。<br/>下次直播可能有所不同。"
++Basic.Settings.Stream.MultitrackVideoLadder.Audio="音频：%1"
++Basic.Settings.Stream.MultitrackVideoLadder.AudioTrack="%1，%2 声道，%3 Kbps"
++Basic.Settings.Stream.MultitrackVideoLadder.CanvasMain="主画布"
++Basic.Settings.Stream.MultitrackVideoLadder.CanvasFps="画布"
++Basic.Settings.Stream.MultitrackVideoLadder.Col.Track="轨道"
++Basic.Settings.Stream.MultitrackVideoLadder.Col.Canvas="画布"
++Basic.Settings.Stream.MultitrackVideoLadder.Col.Encoder="编码器"
++Basic.Settings.Stream.MultitrackVideoLadder.Col.Resolution="分辨率"
++Basic.Settings.Stream.MultitrackVideoLadder.Col.Fps="FPS"
++Basic.Settings.Stream.MultitrackVideoLadder.Col.Bitrate="码率"
++Basic.Settings.Stream.MultitrackVideoLadder.Col.Preset="预设"
++Basic.Settings.Stream.MultitrackVideoLadder.Col.Tune="调优"
++Basic.Settings.Stream.MultitrackVideoLadder.Col.BFrames="B 帧"
++Basic.Settings.Stream.MultitrackVideoLadder.Col.Lookahead="前瞻"
++Basic.Settings.Output.Format.FLV="Flash 视频（.flv）"
++Basic.Settings.Output.Format.MP4="MPEG-4（.mp4）"
++Basic.Settings.Output.Format.MOV="QuickTime（.mov）"
++Basic.Settings.Output.Format.TS="MPEG-TS（.ts）"
++Basic.Settings.Output.Format.HLS="HLS（.m3u8 + .ts）"
++Basic.Settings.Output.Simple.StreamLowLatency="低延迟视频编码（x264 或 NVENC H.264）"
++Basic.Settings.Output.Simple.Encoder.Hardware.VAAPI.H264="硬件（VAAPI，H.264）"
++Basic.Settings.Output.Simple.Codec.AAC="AAC"
++Basic.Settings.Output.Simple.Codec.Opus="Opus"
++FilenameFormatting.completer="%CCYY-%MM-%DD %hh-%mm-%ss\n%YY-%MM-%DD %hh-%mm-%ss\n%Y-%m-%d %H-%M-%S\n%y-%m-%d %H-%M-%S\n%a %Y-%m-%d %H-%M-%S\n%A %Y-%m-%d %H-%M-%S\n%Y-%b-%d %H-%M-%S\n%Y-%B-%d %H-%M-%S\n%Y-%m-%d %I-%M-%S-%p\n%Y-%m-%d %H-%M-%S-%z\n%Y-%m-%d %H-%M-%S-%Z\n%FPS\n%CRES\n%ORES\n%VF"
++Basic.Settings.Audio.Backend="音频后端"
++Basic.Settings.Advanced.Video.ColorSpace.sRGB="sRGB"
++Basic.Settings.Advanced.Video.ColorSpace.601="Rec. 601"
++Basic.Settings.Advanced.Video.ColorSpace.709="Rec. 709"
++Basic.Settings.Advanced.Video.ColorSpace.2100PQ="Rec. 2100 (PQ)"
++Basic.Settings.Advanced.Video.ColorSpace.2100HLG="Rec. 2100 (HLG)"
++Basic.Settings.Hotkeys.Background.Status="全局快捷键状态"
++Basic.Settings.Hotkeys.Background.Starting="正在检查您的桌面是否提供全局快捷键..."
++Basic.Settings.Hotkeys.Background.Working="全局快捷键：正常（%1/%2 个按键）。"
++Basic.Settings.Hotkeys.Background.WorkingConfig="全局快捷键：正常（已绑定 %1/%2 个按键到您的 %3 配置中）。"
++Basic.Settings.Hotkeys.Background.NeedsConfig="全局快捷键需要 %1 行，位于您的 %2 配置中。OBS 无法自行添加：%2 只从它的配置读取按键。"
++Basic.Settings.Hotkeys.Background.NeedsConfigUnread="全局快捷键需要在您的 %1 配置中添加行，但 OBS 无法读取其中已有哪些行。请复制这些行，然后使用“测试按键”。"
++Basic.Settings.Hotkeys.Background.NeedsConfigUnknown="您的桌面从自己的设置中读取全局快捷键。请在那里绑定 OBS 的快捷键 ID，以便在 OBS 位于后台时使用快捷键。"
++Basic.Settings.Hotkeys.Background.Waiting="您的桌面可能正在请求您批准 OBS 的快捷键。请留意它的对话框；它可能会在此窗口后面打开。"
++Basic.Settings.Hotkeys.Background.Declined="桌面快捷键对话框被拒绝。快捷键仅在 OBS 处于焦点时有效。"
++Basic.Settings.Hotkeys.Background.Closed="您的桌面已关闭 OBS 的快捷键。快捷键仅在 OBS 处于焦点时有效。"
++Basic.Settings.Hotkeys.Background.Unavailable="您的桌面尚不提供全局快捷键，因此快捷键仅在 OBS 处于焦点时有效。Hyprland、KDE Plasma 和 GNOME 提供此功能。"
++Basic.Settings.Hotkeys.Background.Failed="全局快捷键不可用（%1）。快捷键仅在 OBS 处于焦点时有效。"
++Basic.Settings.Hotkeys.Background.AppIdMissing="您的桌面无法识别此 OBS 副本（%1），因此快捷键仅在 OBS 处于焦点时有效。请安装 OBS 的桌面文件（com.obsproject.Studio.desktop）并重启 OBS。"
++Basic.Settings.Hotkeys.Background.OffBySetting="全局快捷键已关闭：“Disable hotkeys when main window is not in focus”已在高级设置中启用。"
++Basic.Settings.Hotkeys.Background.FocusOnlyKeys="鼠标按键和仅修饰键快捷键仅在 OBS 处于焦点时有效。"
++Basic.Settings.Hotkeys.Background.NoKeys="设为键盘按键的快捷键在 OBS 位于后台时也有效。"
++Basic.Settings.Hotkeys.Background.PendingOnly="全局快捷键：关闭设置后，您设置的按键会交给桌面，桌面可能会要求您批准。"
++Basic.Settings.Hotkeys.Background.Pending="关闭设置后，您更改的按键会交给桌面，桌面可能会要求您批准（“测试按键”测试的是应用之后的设置）。"
++Basic.Settings.Hotkeys.Background.CopyLines="复制配置行"
++Basic.Settings.Hotkeys.Background.CheckAgain="再次检查"
++Basic.Settings.Hotkeys.Background.TestKey="测试按键"
++Basic.Settings.Hotkeys.Background.TestKey.ToolTip="在 OBS 通过桌面监听时按下您的某个快捷键。测试的是已保存的快捷键：请先按“应用”来测试更改。"
++Basic.Settings.Hotkeys.Background.AskAgain="再次询问"
++Basic.Settings.Hotkeys.Background.Testing="现在按下一个快捷键。OBS 测试时不会执行任何操作。"
++Basic.Settings.Hotkeys.Background.TestOk="OBS 从桌面接收到 %1：全局快捷键可用。"
++Basic.Settings.Hotkeys.Background.TestTimeout="15 秒内未从桌面收到快捷键。"
++Basic.Settings.Hotkeys.Background.TestTimeoutAsk="一分钟内未从桌面收到快捷键。"
++Basic.Settings.Hotkeys.Background.Config.Title="在 %1 中配置全局快捷键"
++Basic.Settings.Hotkeys.Background.Config.Intro="将这些行添加到 %1（%2）："
++Basic.Settings.Hotkeys.Background.Config.Lua="Hyprland 0.55 或更高版本"
++Basic.Settings.Hotkeys.Background.Config.Conf="hyprland.conf 语法；Hyprland 0.57 将其弃用，因此建议改用 hyprland.lua"
++Basic.Settings.Hotkeys.Background.Config.NonConsuming="让当前焦点应用（例如您的游戏）仍能接收这些按键"
++Basic.Settings.Hotkeys.Background.Config.Ids="在您桌面的快捷键设置中将以下快捷键 ID 绑定到按键："
++Basic.Settings.Hotkeys.Background.Config.Hint="保存文件后 Hyprland 会重新加载配置。然后按“再次检查”或“测试按键”。"
++Basic.Settings.Hotkeys.Background.Marker.Background="全局"
++Basic.Settings.Hotkeys.Background.Marker.Background.ToolTip="在 OBS 位于后台时有效。"
++Basic.Settings.Hotkeys.Background.Marker.FocusOnly="仅焦点时"
++Basic.Settings.Hotkeys.Background.Marker.FocusOnly.ToolTip="您的桌面的快捷键服务只接受键盘按键，因此鼠标按键和仅修饰键快捷键仅在 OBS 处于焦点时有效。"
++Basic.Settings.Hotkeys.Background.Marker.NotInConfig="未写入配置"
++Basic.Settings.Hotkeys.Background.Marker.NotInConfig.ToolTip="您的 %1 配置中没有任何一行将此按键绑定给 OBS。请使用上方的“复制配置行”。您自己编写但没有 OBS 描述的行无法被检测；“测试按键”会检查它们。"
++Basic.Settings.Hotkeys.Background.Marker.Pending="待处理"
++Basic.Settings.Hotkeys.Background.Marker.Pending.ToolTip="关闭设置后，新按键会交给桌面。"
++Basic.Settings.Hotkeys.Background.Marker.NotBound="未绑定"
++Basic.Settings.Hotkeys.Background.Marker.NotBound.ToolTip="您的桌面中没有此快捷键的按键（对话框或设置中未指定），因此它仅在 OBS 处于焦点时有效。"
++Basic.Settings.Hotkeys.Background.Marker.UseKey="点击以在 OBS 中使用 %1。"
++Basic.Settings.Hotkeys.Background.NeedsConfig.One="全局快捷键需要 %1 行，位于您的 %2 配置中。OBS 无法自行添加：%2 只从它的配置读取按键。"
++Basic.Settings.Hotkeys.Background.Unverified="有 %1 个按键在您的 %2 配置中有 OBS 无法读取的绑定（没有 OBS 描述的 Lua 绑定）。请使用“测试按键”检查它们。"
++Basic.Settings.Hotkeys.Background.Unverified.One="%1 个按键在您的 %2 配置中有 OBS 无法读取的绑定（没有 OBS 描述的 Lua 绑定）。请使用“测试按键”检查它。"
++Basic.Settings.Hotkeys.Background.OtherKey="有 %1 个快捷键在您的桌面上使用的按键与此处显示的不同。"
++Basic.Settings.Hotkeys.Background.OtherKey.One="%1 个快捷键在您的桌面上使用的按键与此处显示的不同。"
++Basic.Settings.Hotkeys.Background.PortalRestarting="桌面门户已停止。它恢复后 OBS 会重新绑定快捷键；在此之前，快捷键仅在 OBS 处于焦点时有效。"
++Basic.Settings.Hotkeys.Background.NoKeysConfig="请在下方为一个快捷键设置键盘按键；OBS 随后会显示您的 %1 配置需要哪一行，才能让它在 OBS 位于后台时生效。"
++Basic.Settings.Hotkeys.Background.Paused="设置打开期间，快捷键已暂停。"
++Basic.Settings.Hotkeys.Background.Asking="请在桌面对话框中批准 OBS 的快捷键（它可能在此窗口后面），然后按下一个快捷键。"
++Basic.Settings.Hotkeys.Background.Config.HintIds="然后按“测试按键”。"
++Basic.Settings.Hotkeys.Background.Level.Ok="正常"
++Basic.Settings.Hotkeys.Background.Level.Warning="需要注意"
++Basic.Settings.Hotkeys.Background.Level.Info="信息"
++Basic.Settings.Hotkeys.Background.Marker.Unverified="未验证"
++Basic.Settings.Hotkeys.Background.Marker.Unverified.ToolTip="您的 %1 配置中有此按键的绑定，但 OBS 无法读取。“测试按键”会检查它是否能到达 OBS。"
++Basic.Settings.Hotkeys.Background.Marker.OtherKey="其他按键"
++Basic.Settings.Hotkeys.Background.Marker.OtherKey.ToolTip="您的桌面在另一个按键上运行此快捷键，而不是此处显示的按键。当 OBS 处于焦点时，此处显示的按键也会运行它。"
++Basic.Settings.Hotkeys.Background.Configure="在桌面设置中更改按键..."
++Basic.Settings.Hotkeys.Background.Done="完成"
++Basic.Settings.Hotkeys.Background.Configure.ToolTip="打开您桌面自己的 OBS 快捷键设置，可在其中为它们指定其他按键。"
++Basic.Settings.Hotkeys.Background.ConfigureFailed="无法打开您桌面的快捷键编辑器。请在桌面保存应用快捷键的位置更改 OBS 的按键（KDE：系统设置 > 键盘 > 快捷键；GNOME：设置 > 应用 > OBS Studio > 全局快捷键）；OBS 会在下次绑定快捷键时读取它们，“测试按键”会检查它们。"
++Basic.Settings.Hotkeys.Background.Configuring="请在您桌面的快捷键设置窗口中更改 OBS 的按键，然后按“完成”。在此期间按下的快捷键仅用于测试。"
++Basic.Settings.Hotkeys.Background.Marker.DesktopTrigger="您的桌面通过以下方式运行它：%1"
++Basic.Settings.Hotkeys.Background.NoDesktopKeys="您的桌面没有为 OBS 的快捷键设置按键，因此快捷键仅在 OBS 处于焦点时有效。请使用“在桌面设置中更改按键”为它们指定按键。"
++Basic.Settings.Hotkeys.Background.DesktopTakesKeys="您的桌面会截取这些按键：当前焦点应用（例如您的游戏）不会收到它们。"
++Basic.Settings.Hotkeys.Background.NotBoundHint="标记为“未绑定”的按键在您的桌面中没有对应按键；请在桌面保存 OBS Studio 快捷键的位置为它们指定按键（GNOME：设置 > 应用 > OBS Studio > 全局快捷键）。"
++Basic.Settings.Hotkeys.Background.NotBoundHint.Configure="标记为“未绑定”的按键在您的桌面中没有对应按键；请使用“在桌面设置中更改按键”为它们指定按键。"
++Basic.Settings.Hotkeys.Background.NewKeysDeclined="您桌面的新按键对话框被拒绝了，因此这些按键仅在 OBS 处于焦点时有效；您的其他按键仍可使用。“再次询问”会再次显示该对话框。"
++Basic.SystemTray.DisplayTooltip="%1（显示器 %2）"
++Basic.SystemTray.ForeignDisplay="位于其他显示器 %1 的窗口"
++Hotkeys.Insert="插入"
++Hotkeys.Delete="删除"
++Hotkeys.Home="起始"
++Hotkeys.End="结束"
++Hotkeys.PageUp="上页"
++Hotkeys.PageDown="下页"
++Hotkeys.NumLock="数字锁定"
++Hotkeys.ScrollLock="滚动锁定"
++Hotkeys.CapsLock="大写锁定"
++Hotkeys.Backspace="退格"
++Hotkeys.Tab="制表"
++Hotkeys.Print="打印屏幕"
++Hotkeys.Pause="暂停"
++Hotkeys.Windows="Windows 键"
++Hotkeys.Super="Super 键"
++Hotkeys.Menu="菜单"
++Hotkeys.Escape="Esc"
++AddUrl.Text.Url="URL: %1"
++OBSStudio="OBS Studio"
++OBSClassic="OBS Classic"
++Streamlabs="Streamlabs"
++XSplitBroadcaster="XSplit Broadcaster"
++YouTube.Actions.MadeForKids.Help="<a href='https://support.google.com/youtube/topic/9689353'>(?)</a>"
++YouTube.Actions.360Video.Help="<a href='https://vr.youtube.com/create/360/'>(?)</a>"
++YouTube.Actions.Notify.Title="YouTube"
++PluginManager.OnlyBundledPlugins="第三方插件已被 --only-bundled-plugins 临时禁用"
++PluginManager.Section.Performance="性能"
++PluginManager.Section.Performance.Title="性能"
++PluginManager.Section.Performance.Description="测量每个插件的源渲染需要多长时间。"
++PluginManager.Performance.Duration.UntilStopped="直到停止"
++PluginManager.Performance.Duration.Minute="1 分钟"
++PluginManager.Performance.Duration.Minutes="%1 分钟"
++PluginManager.Performance.Duration.ToolTip="测量的运行时长。到时后会自动停止。“直到停止”会一直运行到您点击“停止”。"
++PluginManager.Performance.Gpu="同时测量 GPU 时间"
++PluginManager.Performance.Gpu.ToolTip="同时测量 GPU 绘制每个源所需的时间。这会消耗少量 GPU 时间。macOS 上的 Metal 渲染器不测量 GPU 时间。"
++PluginManager.Performance.Start="开始"
++PluginManager.Performance.Start.ToolTip="开始新的测量。上次测量的结果会被清除，即使上次是通过远程（obs-websocket 或 MCP）启动的。"
++PluginManager.Performance.Stop="停止"
++PluginManager.Performance.Stop.ToolTip="停止测量。结果会保留到下次开始。"
++PluginManager.Performance.Status.None="尚未测量"
++PluginManager.Performance.Status.Running="正在运行：剩余 %1，%2 帧"
++PluginManager.Performance.Status.RunningUntilStopped="正在运行：%1 帧"
++PluginManager.Performance.Status.Finished="已完成：%1 帧"
++PluginManager.Performance.Status.StartFailed="测量未开始。视频尚未运行。"
++PluginManager.Performance.Status.Unavailable="源性能分析器不可用。"
++PluginManager.Performance.Column.Plugin="插件"
++PluginManager.Performance.Column.RenderAvg="平均渲染（毫秒）"
++PluginManager.Performance.Column.RenderAvg.ToolTip="此插件的各源每帧渲染所需的平均时间，不含源内部绘制的子源。"
++PluginManager.Performance.Column.RenderMax="最大渲染（毫秒）"
++PluginManager.Performance.Column.RenderMax.ToolTip="测量期间单帧中最长的渲染时间。"
++PluginManager.Performance.Column.GpuAvg="平均 GPU（毫秒）"
++PluginManager.Performance.Column.GpuAvg.ToolTip="绘制此插件的各源时每帧的平均 GPU 时间，不含源内部绘制的子源。仅在测量了 GPU 时间时显示。"
++PluginManager.Performance.Column.GpuMemory="GPU 显存（MB）"
++PluginManager.Performance.Column.GpuMemory.ToolTip="测量期间此插件的源占用的最高 GPU 显存：通过 OBS 创建的纹理和缓冲区，大小为它们请求的大小。不包含插件直接通过图形 API 分配的内存。数值只增不减或大量创建、释放纹理会造成帧延迟。将鼠标悬停在行上可查看实时值。"
++PluginManager.Performance.GpuMemory.ToolTip="结束时：%1 MB，%2 个纹理和缓冲区\n已分配：%3，已释放：%4"
++PluginManager.Performance.GpuMemory.RowToolTip="此处只显示此源的 GPU 显存。"
++PluginManager.Performance.Column.QueueMax="最大排队数"
++PluginManager.Performance.Column.QueueMax.ToolTip="单帧中等待绘制的视频帧的最大数量。仅适用于自己发送帧的源，例如 NDI、媒体和采集卡。队列持续增长会导致延迟和卡顿。"
++PluginManager.Performance.Column.Dropped="已丢弃"
++PluginManager.Performance.Column.Dropped.ToolTip="未被绘制的视频帧：因到达过晚或成批到达而跳过的帧，以及因已有 30 帧在等待而被拒绝的帧。将鼠标悬停在源上可查看详情。"
++PluginManager.Performance.Queue.ToolTip="接收 %1 fps，绘制 %2 fps\n平均排队 %3 帧\n跳过 %4 帧，拒绝 %5 帧"
++PluginManager.Performance.Column.AudioMax="最大音频（毫秒）"
++PluginManager.Performance.Column.AudioMax.ToolTip="单帧中等待混音的最长音频时长。仅适用于带自身音频的源。大量等待的音频会增加延迟。"
++PluginManager.Performance.AudioMax.SourceToolTip="平均 %1 毫秒"
++PluginManager.Performance.Column.AudioIssues="音频问题"
++PluginManager.Performance.Column.AudioIssues.ToolTip="此源的音频迟到时 OBS 添加的音频缓冲（这会延迟所有音频）、OBS 因源滞后过久而丢弃的音频，以及 OBS 重启此源音频的次数。"
++PluginManager.Performance.AudioIssues="%1 毫秒的添加缓冲，%2 毫秒的丢弃，%3 次重启"
++PluginManager.Performance.Column.AudioFilter="音频滤镜（毫秒）"
++PluginManager.Performance.Column.AudioFilter.ToolTip="音频滤镜处理音频时每帧的平均时间。音频滤镜较慢会延迟其源的音频。将鼠标悬停在行上可查看最慢的调用。"
++PluginManager.Performance.AudioFilter.ToolTip="最慢调用 %1 毫秒，%2 次调用"
++PluginManager.Performance.Column.Encode="编码（毫秒）"
++PluginManager.Performance.Column.Encode.ToolTip="编码器编码视频和音频时每帧的平均时间。编码器较慢会让 OBS 丢帧（编码延迟）。将鼠标悬停在行上可查看最慢的调用。"
++PluginManager.Performance.Encode.ToolTip="最慢调用 %1 毫秒，%2 次调用"
++PluginManager.Performance.VideoEncoder="%1（视频编码器）"
++PluginManager.Performance.AudioEncoder="%1（音频编码器）"
++PluginManager.Performance.Encoder.ToolTip="此插件的编码器。对于编码器，只测量编码时间。"
++PluginManager.Performance.Column.Output="输出（毫秒）"
++PluginManager.Performance.Column.Output.ToolTip="输出处理视频、音频和编码数据包时每帧的平均时间，例如发送 NDI 或写入录制文件。输出较慢会延迟在同一线程上获取数据的其他输出。将鼠标悬停在行上可查看最慢的调用。"
++PluginManager.Performance.RawOutput="%1（原始输出）"
++PluginManager.Performance.EncodedOutput="%1（编码输出）"
++PluginManager.Performance.Output.RowToolTip="此插件的输出。对于输出，只测量其数据调用的时间。"
++PluginManager.Performance.Column.Settings="设置（毫秒）"
++PluginManager.Performance.Column.Settings.ToolTip="测量期间应用设置（update）或构建“属性”窗口（get_properties）时最慢的调用。缓慢的调用会阻塞发起调用的线程：更改设置或打开“属性”时的用户界面、obs-websocket，或视频／编码器线程。将鼠标悬停在行上可同时查看两个值。"
++PluginManager.Performance.Settings.ToolTip="更新：最慢调用 %1 毫秒，%2 次调用\n属性：最慢调用 %3 毫秒，%4 次调用"
++PluginManager.Performance.SourceSettings="%1（源设置）"
++PluginManager.Performance.EncoderSettings="%1（编码器设置）"
++PluginManager.Performance.OutputSettings="%1（输出设置）"
++PluginManager.Performance.Settings.RowToolTip="此处只显示此对象的 update 和 get_properties 调用耗时。"
++PluginManager.Performance.Column.TickAvg="平均 tick（毫秒）"
++PluginManager.Performance.Column.TickAvg.ToolTip="源更新时每帧的平均时间。"
++PluginManager.Performance.Column.Late="延迟帧"
++PluginManager.Performance.Column.Late.ToolTip="源更新或渲染耗时超过一帧的帧。延迟帧可能导致丢帧。"
++PluginManager.Performance.Removed="%1（已移除）"
++PluginManager.Performance.Cost="测量会增加约 2% 的 CPU 时间，测量 GPU 时间时约 5%。"
++PluginManager.Performance.AudioBackend="音频后端：%1"
++Basic.DeviceBusy.Title="摄像头正在使用"
++Basic.DeviceBusy.Text="“%1”无法显示 %2：它正被 %3（PID %4）使用。"
++Basic.DeviceBusy.Unknown="“%1”无法显示 %2，因为设备正忙。"
++Basic.DeviceBusy.OtherOBS="它是另一个 OBS 窗口。同一时间只能有一个 OBS 使用摄像头。"
++Basic.DeviceBusy.ForceExplain="“强制使用摄像头”会请求 %1 关闭，以便 OBS 使用摄像头。其中未保存的工作可能会丢失；不会强行结束它。否则，设备空闲后 OBS 会立即启动摄像头。"
++Basic.DeviceBusy.Wait="设备空闲后，OBS 会立即启动摄像头。"
++Basic.DeviceBusy.Force="强制使用摄像头"
++Basic.DeviceBusy.ForceFailed="%1（PID %2）没有关闭，因此摄像头仍在使用中。请自行关闭它；设备空闲后 OBS 会立即启动摄像头。"
++Basic.CameraBusy.Title="摄像头正在使用"
++Basic.CameraBusy.Busy="OBS 无法使用摄像头 %1：它正被 %2 使用。\n\n设备空闲后 OBS 会启动摄像头。"
++Basic.CameraBusy.BusyUnknown="OBS 无法使用摄像头 %1，因为设备正忙。设备空闲后 OBS 会启动摄像头。"
++Basic.CameraBusy.Opened="%1 在 OBS 使用摄像头 %2 时打开了它，可能也在尝试使用它。"
++Basic.CameraBusy.Quit="退出 %1"
++Basic.CameraBusy.QuitConfirm="退出 %1 吗？其中未保存的工作可能会丢失。"
++Basic.CameraBusy.QuitConfirmButton="退出"
++Basic.CameraBusy.Ignore="忽略"
++Basic.CameraBusy.AlwaysAllow="始终允许"
++FallbackWarning.AcceptAnyway="仍然接受"
++FallbackWarning.FutureError="未来的 OBS 版本中这可能成为错误。"
++Basic.PortraitCanvas.Title="竖屏 / 横屏画布"
++Basic.PortraitCanvas.Enable="启用伴随画布（手机 / 桌面）"
++Basic.PortraitCanvas.SimultaneousRecording="同时录制伴随画布"
++Basic.PortraitCanvas.Scaling="缩放："
++Basic.PortraitCanvas.ScaleFill="填充（居中裁剪）"
++Basic.PortraitCanvas.ScaleFit="适应（留黑边）"
++Basic.PortraitCanvas.Inactive="伴随画布已禁用"
++EncoderMissing.VAAPI.NotSupported="VA-API 无法在此系统上编码这种格式：未找到可编码该格式的 VA-API 驱动。请运行 <code>vainfo</code>，检查 GPU 的 VA-API 驱动能否加载，并列出该格式的 <code>VAEntrypointEncSlice</code>。"
++EncoderMissing.QSV.NoDevice="未找到可使用 Quick Sync Video 编码这种格式的 Intel GPU。"
++EncoderMissing.VAAPI.NoRenderNode="VA-API 未找到 GPU 渲染设备（<code>/dev/dri/renderD*</code>）。请检查 GPU 内核驱动是否已加载，或在“设置 → 输出”中选择其他编码器。"
++EncoderMissing.VAAPI.NVIDIA="您的 GPU 是 NVIDIA GPU，无法使用 VA-API 编码。请在“设置 → 输出”中改选 NVIDIA NVENC 编码器。"
++EncoderMissing.VAAPI.NoAccess="您的用户无法打开 GPU 渲染设备 <code>%1</code>。请运行 <code>sudo usermod -aG render,video $USER</code>，然后注销并重新登录，再重启 OBS。"
++EncoderMissing.VAAPI.InitFailed="VA-API 驱动无法在 <code>%1</code> 上初始化。请检查驱动配置和 OBS 日志，或在“设置 → 输出”中选择其他编码器。"
++EncoderMissing.VAAPI.NoDriver="尚未安装适用于您 GPU 的 VA-API 驱动。请用 <code>%1</code> 安装，然后重启 OBS。"
++EncoderMissing.VAAPI.NoDriverPackage="尚未安装适用于您 GPU 的 VA-API 驱动。请安装您的发行版中名为 <code>%1</code> 的软件包，然后重启 OBS。"
++EncoderMissing.QSV.NotInBuild="此版本的 OBS 不包含 Quick Sync Video。请在“设置 → 输出”中为直播和录制改选其他编码器，例如 FFmpeg VAAPI H.264。"
++EncoderMissing.QSV.UnsupportedGPU="您的 Intel GPU 对 Linux 上的 Quick Sync Video 来说太旧了。请在“设置 → 输出”中选择其他编码器，例如 x264 或 FFmpeg VAAPI H.264。"
++EncoderMissing.QSV.NoMediaSDK="您的 Intel GPU 需要 Intel Media SDK 运行时才能使用 Quick Sync Video，但它尚未安装。请用 %1 安装，然后重启 OBS。"
++EncoderMissing.QSV.NoOneVPL="您的 Intel GPU 需要 Intel oneVPL GPU 运行时才能使用 Quick Sync Video，但它尚未安装。请用 %1 安装，然后重启 OBS。"
++EncoderMissing.QSV.NoDriver="Quick Sync Video 需要 Intel VA-API 驱动（iHD），但它尚未安装。请用 %1 安装，然后重启 OBS。"
++EncoderMissing.QSV.Package="发行版中名为 <code>%1</code> 的软件包"
++Auth.WindowTitle="授权登录"
+diff --git a/frontend/dialogs/OAuthLogin.cpp.hpp b/frontend/dialogs/OAuthLogin.cpp.hpp
+index 75f584ce..03f31717 100644
+--- a/frontend/dialogs/OAuthLogin.cpp.hpp
++++ b/frontend/dialogs/OAuthLogin.cpp.hpp
+@@ -12,7 +12,7 @@ OAuthLogin::OAuthLogin(QWidget *parent, const std::string &url, bool token) : QD
+ 		return;
+ 	}
+ 
+-	setWindowTitle("Auth");
++	setWindowTitle(QTStr("Auth.WindowTitle"));
+ 	setMinimumSize(400, 400);
+ 	resize(700, 700);
+ 
+diff --git a/frontend/dialogs/OBSWhatsNew.cpp.hpp b/frontend/dialogs/OBSWhatsNew.cpp.hpp
+index 2d2e4a03..3255bf31 100644
+--- a/frontend/dialogs/OBSWhatsNew.cpp.hpp
++++ b/frontend/dialogs/OBSWhatsNew.cpp.hpp
+@@ -11,7 +11,7 @@ OBSWhatsNew::OBSWhatsNew(QWidget *parent, const std::string &url) : QDialog(pare
+ 		return;
+ 	}
+ 
+-	setWindowTitle("What's New");
++	setWindowTitle(QTStr("Basic.MainMenu.Help.WhatsNew"));
+ 	setAttribute(Qt::WA_DeleteOnClose, true);
+ 	resize(700, 600);
+ 
+diff --git a/frontend/widgets/OBSBasic_Streaming.cpp.hpp b/frontend/widgets/OBSBasic_Streaming.cpp.hpp
+index dcd269b5..94285551 100644
+--- a/frontend/widgets/OBSBasic_Streaming.cpp.hpp
++++ b/frontend/widgets/OBSBasic_Streaming.cpp.hpp
+@@ -78,7 +78,7 @@ void OBSBasic::StartStreaming()
+ 
+ 	if (sysTrayStream) {
+ 		sysTrayStream->setEnabled(false);
+-		sysTrayStream->setText("Basic.Main.PreparingStream");
++		sysTrayStream->setText(QTStr("Basic.Main.PreparingStream"));
+ 	}
+ 
+ 	auto finish_stream_setup = [&](bool setupStreamingResult) {
+@@ -94,7 +94,7 @@ void OBSBasic::StartStreaming()
+ 		emit StreamingStarting(autoStartBroadcast);
+ 
+ 		if (sysTrayStream) {
+-			sysTrayStream->setText("Basic.Main.Connecting");
++			sysTrayStream->setText(QTStr("Basic.Main.Connecting"));
+ 		}
+ 
+ 		streamUsesMultitrack = outputHandler->multitrackVideoActive;
+diff --git a/plugins/aja/data/locale/zh-CN.ini b/plugins/aja/data/locale/zh-CN.ini
+index 66bf6e02..b1d3ff1c 100644
+--- a/plugins/aja/data/locale/zh-CN.ini
++++ b/plugins/aja/data/locale/zh-CN.ini
+@@ -24,3 +24,4 @@ ChannelFormat.5_1ch="5.1 声道"
+ ChannelFormat.7_1ch="7.1 声道"
+ SwapFC-LFE="交换 FC 和 LFE"
+ SwapFC-LFE.Tooltip="切换前中（FC）声道与低频效果（LFE）声道"
++Interlaced="隔行"
+diff --git a/plugins/asio-output-ui/data/locale/zh-CN.ini b/plugins/asio-output-ui/data/locale/zh-CN.ini
+new file mode 100644
+index 00000000..dd3d2c14
+--- /dev/null
++++ b/plugins/asio-output-ui/data/locale/zh-CN.ini
+@@ -0,0 +1,2 @@
++AsioOutput.Menu="ASIO 输出"
++AsioOutput.Disabled="系统中未检测到 ASIO 音频驱动程序。ASIO 监听已禁用。"
+diff --git a/plugins/coreaudio-encoder/data/locale/zh-CN.ini b/plugins/coreaudio-encoder/data/locale/zh-CN.ini
+index febfec5f..0eb07caa 100644
+--- a/plugins/coreaudio-encoder/data/locale/zh-CN.ini
++++ b/plugins/coreaudio-encoder/data/locale/zh-CN.ini
+@@ -2,3 +2,4 @@ Bitrate="码率"
+ AllowHEAAC="允许 HE-AAC"
+ OutputSamplerate="输出采样率"
+ UseInputSampleRate="使用输入 (OBS) 采样率 (可能会列出不支持的码率)"
++CoreAudioAAC="CoreAudio AAC"
+diff --git a/plugins/decklink-captions/data/locale/zh-CN.ini b/plugins/decklink-captions/data/locale/zh-CN.ini
+new file mode 100644
+index 00000000..542af8fa
+--- /dev/null
++++ b/plugins/decklink-captions/data/locale/zh-CN.ini
+@@ -0,0 +1 @@
++Decklink Captions="DeckLink 字幕"
+diff --git a/plugins/decklink-output-ui/data/locale/zh-CN.ini b/plugins/decklink-output-ui/data/locale/zh-CN.ini
+new file mode 100644
+index 00000000..c340473c
+--- /dev/null
++++ b/plugins/decklink-output-ui/data/locale/zh-CN.ini
+@@ -0,0 +1,3 @@
++Decklink Output="DeckLink 输出"
++Start="开始"
++Stop="停止"
+diff --git a/plugins/frontend-tools/data/locale/zh-CN.ini b/plugins/frontend-tools/data/locale/zh-CN.ini
+index cf015bba..514115ee 100644
+--- a/plugins/frontend-tools/data/locale/zh-CN.ini
++++ b/plugins/frontend-tools/data/locale/zh-CN.ini
+@@ -45,3 +45,4 @@ ScriptDescriptionLink.Text="使用默认网络浏览器打开此链接？"
+ ScriptDescriptionLink.OpenURL="打开 URL"
+ FileFilter.ScriptFiles="脚本文件"
+ FileFilter.AllFiles="所有文件"
++ScriptDescriptionLink.Text.Url="URL: %1"
+diff --git a/plugins/image-source/data/locale/zh-CN.ini b/plugins/image-source/data/locale/zh-CN.ini
+index ee2b5d66..f9edf68f 100644
+--- a/plugins/image-source/data/locale/zh-CN.ini
++++ b/plugins/image-source/data/locale/zh-CN.ini
+@@ -36,3 +36,8 @@ ColorSource="颜色"
+ ColorSource.Color="色彩"
+ ColorSource.Width="宽度"
+ ColorSource.Height="高度"
++SlideShow.FolderOrder="文件夹顺序"
++SlideShow.FolderOrder.ToolTip="文件夹中的图片在列表中播放的顺序。逐个添加的文件会保留在列表中的位置。"
++SlideShow.FolderOrder.Natural="名称（自然排序）"
++SlideShow.FolderOrder.Name="名称（A-Z）"
++SlideShow.FolderOrder.Filesystem="文件系统顺序"
+diff --git a/plugins/obs-browser b/plugins/obs-browser
+--- a/plugins/obs-browser
++++ b/plugins/obs-browser
+@@ -1 +1 @@
+-Subproject commit da95dd2f25983b4069aff09e73d2d1539bdb1c80
++Subproject commit da95dd2f25983b4069aff09e73d2d1539bdb1c80-dirty
+diff --git a/plugins/obs-ffmpeg/data/locale/en-US.ini b/plugins/obs-ffmpeg/data/locale/en-US.ini
+index d74426ca..c8adcfe6 100644
+--- a/plugins/obs-ffmpeg/data/locale/en-US.ini
++++ b/plugins/obs-ffmpeg/data/locale/en-US.ini
+@@ -126,3 +126,14 @@ H264.UnsupportedVideoFormat="Only video formats using 8-bit color are supported.
+ H264.UnsupportedColorSpace="Only the Rec. 709 color space is supported."
+ 
+ ReconnectDelayTime="Reconnect Delay"
++AV1.Svt.Preset.6="Very likely too slow (6)"
++AV1.Svt.Preset.7="Probably too slow (7)"
++AV1.Svt.Preset.8="Seems okay (8)"
++AV1.Svt.Preset.9="Might be better (9)"
++AV1.Svt.Preset.10="A little bit faster? (10)"
++AV1.Svt.Preset.11="Hmm, not bad speed (11)"
++AV1.Svt.Preset.12="Whoa, although quality might be not so great (12)"
++AV1.Aom.Preset.7="Probably too slow (7)"
++AV1.Aom.Preset.8="Okay (8)"
++AV1.Aom.Preset.9="Fast (9)"
++AV1.Aom.Preset.10="Fastest (10)"
+diff --git a/plugins/obs-ffmpeg/data/locale/zh-CN.ini b/plugins/obs-ffmpeg/data/locale/zh-CN.ini
+index 42b1095c..0edb70bb 100644
+--- a/plugins/obs-ffmpeg/data/locale/zh-CN.ini
++++ b/plugins/obs-ffmpeg/data/locale/zh-CN.ini
+@@ -100,3 +100,25 @@ AV1.8bitUnsupportedHdr="OBS不支持Rec. 2100的 8-bit 输出。"
+ H264.UnsupportedVideoFormat="仅支持使用 8 位颜色的视频格式。"
+ H264.UnsupportedColorSpace="仅支持 Rec. 709 色彩空间。"
+ ReconnectDelayTime="重连时间间隔"
++FFmpegMpegts="FFmpeg MPEG-TS"
++FFmpegAAC="FFmpeg AAC"
++FFmpegOpus="FFmpeg Opus"
++GPU="GPU"
++NVENC.Preset2.mq="中等质量"
++NVENC.Preset2.hq="高质量"
++NVENC.Preset2.default="默认"
++NVENC.Preset2.hp="高性能"
++NVENC.Preset2.ll="低延迟"
++NVENC.Preset2.llhq="低延迟高质量"
++NVENC.Preset2.llhp="低延迟高性能"
++AV1.Svt.Preset.6="很可能太慢（6）"
++AV1.Svt.Preset.7="可能太慢（7）"
++AV1.Svt.Preset.8="似乎还行（8）"
++AV1.Svt.Preset.9="可能更好（9）"
++AV1.Svt.Preset.10="稍微快一点？（10）"
++AV1.Svt.Preset.11="嗯，速度不错（11）"
++AV1.Svt.Preset.12="哇，但画质可能不太好（12）"
++AV1.Aom.Preset.7="可能太慢（7）"
++AV1.Aom.Preset.8="还可以（8）"
++AV1.Aom.Preset.9="快（9）"
++AV1.Aom.Preset.10="最快（10）"
+diff --git a/plugins/obs-ffmpeg/obs-ffmpeg-av1.c.h b/plugins/obs-ffmpeg/obs-ffmpeg-av1.c.h
+index 27861395..033cf685 100644
+--- a/plugins/obs-ffmpeg/obs-ffmpeg-av1.c.h
++++ b/plugins/obs-ffmpeg/obs-ffmpeg-av1.c.h
+@@ -306,18 +306,18 @@ obs_properties_t *av1_properties(enum av1_encoder_type type)
+ 				    OBS_COMBO_FORMAT_INT);
+ 
+ 	if (type == AV1_ENCODER_TYPE_SVT) {
+-		obs_property_list_add_int(p, "Very likely too slow (6)", 6);
+-		obs_property_list_add_int(p, "Probably too slow (7)", 7);
+-		obs_property_list_add_int(p, "Seems okay (8)", 8);
+-		obs_property_list_add_int(p, "Might be better (9)", 9);
+-		obs_property_list_add_int(p, "A little bit faster? (10)", 10);
+-		obs_property_list_add_int(p, "Hmm, not bad speed (11)", 11);
+-		obs_property_list_add_int(p, "Whoa, although quality might be not so great (12)", 12);
++		obs_property_list_add_int(p, obs_module_text("AV1.Svt.Preset.6"), 6);
++		obs_property_list_add_int(p, obs_module_text("AV1.Svt.Preset.7"), 7);
++		obs_property_list_add_int(p, obs_module_text("AV1.Svt.Preset.8"), 8);
++		obs_property_list_add_int(p, obs_module_text("AV1.Svt.Preset.9"), 9);
++		obs_property_list_add_int(p, obs_module_text("AV1.Svt.Preset.10"), 10);
++		obs_property_list_add_int(p, obs_module_text("AV1.Svt.Preset.11"), 11);
++		obs_property_list_add_int(p, obs_module_text("AV1.Svt.Preset.12"), 12);
+ 	} else if (type == AV1_ENCODER_TYPE_AOM) {
+-		obs_property_list_add_int(p, "Probably too slow (7)", 7);
+-		obs_property_list_add_int(p, "Okay (8)", 8);
+-		obs_property_list_add_int(p, "Fast (9)", 9);
+-		obs_property_list_add_int(p, "Fastest (10)", 10);
++		obs_property_list_add_int(p, obs_module_text("AV1.Aom.Preset.7"), 7);
++		obs_property_list_add_int(p, obs_module_text("AV1.Aom.Preset.8"), 8);
++		obs_property_list_add_int(p, obs_module_text("AV1.Aom.Preset.9"), 9);
++		obs_property_list_add_int(p, obs_module_text("AV1.Aom.Preset.10"), 10);
+ 	}
+ 
+ 	obs_properties_add_text(props, "ffmpeg_opts", obs_module_text("FFmpegOpts"), OBS_TEXT_DEFAULT);
+diff --git a/plugins/obs-filters/data/locale/zh-CN.ini b/plugins/obs-filters/data/locale/zh-CN.ini
+index 259944f1..ab8634f1 100644
+--- a/plugins/obs-filters/data/locale/zh-CN.ini
++++ b/plugins/obs-filters/data/locale/zh-CN.ini
+@@ -130,3 +130,4 @@ Upward.Compressor="向上压缩器"
+ 3BandEq.low="低"
+ 3BandEq.mid="中"
+ 3BandEq.high="高"
++SdrOnHdr.GammaSrgb="sRGB"
+diff --git a/plugins/obs-outputs/data/locale/zh-CN.ini b/plugins/obs-outputs/data/locale/zh-CN.ini
+index 24d723f1..560c51f0 100644
+--- a/plugins/obs-outputs/data/locale/zh-CN.ini
++++ b/plugins/obs-outputs/data/locale/zh-CN.ini
+@@ -25,3 +25,4 @@ AddressNotAvailable="地址不可用。您可能试图绑定到一个无效的 I
+ SSLCertVerifyFailed="RTMP 服务器发送了无效的 SSL 证书。"
+ InvalidParameter="连接参数无效。请检查串流服务地址是否正确。"
+ NoRoute="到达主机时出错。确保您绑定的接口可以访问互联网，并且串流服务支持您选择的地址族 (参阅设置 → 高级)。"
++StreamRejected="直播服务器拒绝了推流。请检查推流密钥和服务器 URL 是否正确且最新：有些服务每次推流都会生成新的推流密钥。"
+diff --git a/plugins/obs-transitions/data/locale/zh-CN.ini b/plugins/obs-transitions/data/locale/zh-CN.ini
+index 925afbdd..e4b73196 100644
+--- a/plugins/obs-transitions/data/locale/zh-CN.ini
++++ b/plugins/obs-transitions/data/locale/zh-CN.ini
+@@ -76,3 +76,4 @@ AudioMonitoring.None="关闭监听"
+ AudioMonitoring.MonitorOnly="仅监听（不输出音频）"
+ AudioMonitoring.Both="监听并输出"
+ HardwareDecode="优先使用硬件解码"
++LumaWipe.Type.Sinus9="正弦波 9"
+diff --git a/plugins/obs-vst/data/locale/en-US.ini b/plugins/obs-vst/data/locale/en-US.ini
+index cd543970..0fdc6ce7 100644
+--- a/plugins/obs-vst/data/locale/en-US.ini
++++ b/plugins/obs-vst/data/locale/en-US.ini
+@@ -2,3 +2,4 @@ OpenPluginInterface="Open Plug-in Interface"
+ ClosePluginInterface="Close Plug-in Interface"
+ VstPlugin="VST 2.x Plug-in"
+ OpenInterfaceWhenActive="Open interface when active"
++PleaseSelectPlugin="{Please select a plug-in}"
+diff --git a/plugins/obs-vst/data/locale/zh-CN.ini b/plugins/obs-vst/data/locale/zh-CN.ini
+index f3c2e338..2f9b8a72 100644
+--- a/plugins/obs-vst/data/locale/zh-CN.ini
++++ b/plugins/obs-vst/data/locale/zh-CN.ini
+@@ -2,3 +2,4 @@ OpenPluginInterface="打开插件界面"
+ ClosePluginInterface="关闭插件界面"
+ VstPlugin="VST 2.x 插件"
+ OpenInterfaceWhenActive="活跃时打开界面"
++PleaseSelectPlugin="请选择插件"
+diff --git a/plugins/obs-vst/obs-vst.cpp.hpp b/plugins/obs-vst/obs-vst.cpp.hpp
+index 2dd96877..2576ca21 100644
+--- a/plugins/obs-vst/obs-vst.cpp.hpp
++++ b/plugins/obs-vst/obs-vst.cpp.hpp
+@@ -205,7 +205,7 @@ static void fill_out_plugins(obs_property_t *list)
+ 	std::stable_sort(vst_list.begin(), vst_list.end(), std::less<QString>());
+ 
+ 	// Now add said list to the plug-in list of OBS
+-	obs_property_list_add_string(list, "{Please select a plug-in}", nullptr);
++	obs_property_list_add_string(list, obs_module_text("PleaseSelectPlugin"), nullptr);
+ 	for (int b = 0; b < vst_list.size(); ++b) {
+ 		QString vst_sorted = vst_list[b];
+ 		obs_property_list_add_string(list, vst_sorted.left(vst_sorted.indexOf('=')).toStdString().c_str(),
+diff --git a/plugins/obs-x264/data/locale/zh-CN.ini b/plugins/obs-x264/data/locale/zh-CN.ini
+index 45287d01..3ee414ff 100644
+--- a/plugins/obs-x264/data/locale/zh-CN.ini
++++ b/plugins/obs-x264/data/locale/zh-CN.ini
+@@ -11,3 +11,4 @@ EncoderOptions="x264 选项（用空格分隔）"
+ VFR="可变帧率（VFR）"
+ HighPrecisionUnsupported="OBS不支持使用高精度颜色格式的x264。"
+ HdrUnsupported="OBS 不支持在 Rec. 2100 下使用 x264。"
++CRF="CRF"
+diff --git a/plugins/win-asio/data/locale/zh-CN.ini b/plugins/win-asio/data/locale/zh-CN.ini
+new file mode 100644
+index 00000000..89942a49
+--- /dev/null
++++ b/plugins/win-asio/data/locale/zh-CN.ini
+@@ -0,0 +1,15 @@
++ASIO.Driver="ASIO 驱动"
++ASIO.Driver.Error="驱动程序加载失败。请查看日志以获取可能的提示。"
++ASIO.Driver.None="未安装 ASIO 音频驱动。"
++Control.Panel="ASIO 设备控制面板"
++Control.Panel.Hint="如果在推流过程中更改了设备的任何设置（例如缓冲区），请在出现异常时点击重新加载按钮以重新加载驱动程序（某些不良驱动不会向宿主通知更改）。"
++Reset.Device="重新加载驱动"
++Reset.Device.Hint="手动重新加载驱动程序。当修改了驱动设置（采样率、缓冲区等）时，这很有用。"
++ASIO.Input.Capture="ASIO 输入"
++ASIO.Output="ASIO 输出"
++ASIO.Output.Hint="音轨用于输出，并且由于动态缓冲可能会延迟。"
++Select.Device="选择设备"
++Mute="静音"
++OBS.Channel="OBS 通道 %i"
++Track.Channel="轨道 %i 通道 %i"
++Monitoring.Channel="监听通道 %i"
+diff --git a/plugins/win-capture/data/locale/zh-CN.ini b/plugins/win-capture/data/locale/zh-CN.ini
+index 057df8c9..5b6e2055 100644
+--- a/plugins/win-capture/data/locale/zh-CN.ini
++++ b/plugins/win-capture/data/locale/zh-CN.ini
+@@ -52,3 +52,8 @@ Compatibility.WindowCapture.BitBlt.Applications="使用选定的采集方式（B
+ Compatibility.WindowCapture.BitBlt.Applications.Based="使用选定的采集方式（BitBlt）可能无法捕获基于 %name% 的应用程序。"
+ Compatibility.Application.CSGO="%name% 可能需要添加 <code>-allow_third_party_software</code> 启动选项才能使用游戏采集。"
+ Compatibility.Application.Minecraft="如果您在捕获 Minecraft：Java 版时遇到问题，请查看我们的故障排除指南。"
++IncludeSecondaryWindows="包含次级窗口"
++IncludeSecondaryWindows.TT="同时捕获被捕获窗口所拥有的菜单、对话框和其他窗口。\n需要 Windows 11 24H2 或更高版本。"
++WindowCapture.ListObsWindows="列出 OBS 窗口"
++GameCapture.Rgb10a2Space.Srgb="sRGB"
++GameCapture.Rgb10a2Space.2100PQ="Rec. 2100 (PQ)"
+diff --git a/plugins/win-dshow/data/locale/en-US.ini b/plugins/win-dshow/data/locale/en-US.ini
+index 0161ca53..63d63268 100644
+--- a/plugins/win-dshow/data/locale/en-US.ini
++++ b/plugins/win-dshow/data/locale/en-US.ini
+@@ -46,3 +46,8 @@ Encoder.C985="AVerMedia H.264 Encoder (c985)"
+ Encoder.C353="AVerMedia H.264 Encoder"
+ VirtualCam.AudioDevice="Audio Device"
+ VirtualCam.AudioDevice.Automatic="Automatic (virtual audio cable)"
++VirtualCam.AudioBackend="Audio Backend"
++VirtualCam.AudioBackend.Auto="Auto (WASAPI Low-Latency)"
++VirtualCam.AudioBackend.WASAPILowLatency="WASAPI Low-Latency (IAudioClient3 + Event)"
++VirtualCam.AudioBackend.ASIO="ASIO (Pro Audio / Virtual Cable)"
++VirtualCam.AudioBackend.WASAPILegacy="WASAPI Legacy (100 ms Shared)"
+diff --git a/plugins/win-dshow/data/locale/zh-CN.ini b/plugins/win-dshow/data/locale/zh-CN.ini
+index 775d67ec..7c75c743 100644
+--- a/plugins/win-dshow/data/locale/zh-CN.ini
++++ b/plugins/win-dshow/data/locale/zh-CN.ini
+@@ -37,3 +37,14 @@ DeactivateWhenNotShowing="当不显示时禁用"
+ Bitrate="码率"
+ Encoder.C985="AVerMedia H.264 编码器 (c985)"
+ Encoder.C353="AVerMedia H.264 编码器"
++VirtualCam.AudioDevice="音频设备"
++VirtualCam.AudioDevice.Automatic="自动（虚拟音频线）"
++VirtualCam.AudioBackend="音频后端"
++VirtualCam.AudioBackend.Auto="自动（WASAPI 低延迟）"
++VirtualCam.AudioBackend.WASAPILowLatency="WASAPI 低延迟（IAudioClient3 + 事件驱动）"
++VirtualCam.AudioBackend.ASIO="ASIO（专业音频／虚拟音频线）"
++VirtualCam.AudioBackend.WASAPILegacy="WASAPI 兼容模式（100 毫秒共享）"
++ColorSpace.709="Rec. 709"
++ColorSpace.601="Rec. 601"
++ColorSpace.2100PQ="Rec. 2100 (PQ)"
++ColorSpace.2100HLG="Rec. 2100 (HLG)"
+diff --git a/plugins/win-dshow/virtualcam.c.h b/plugins/win-dshow/virtualcam.c.h
+index 2a14038c..e202355f 100644
+--- a/plugins/win-dshow/virtualcam.c.h
++++ b/plugins/win-dshow/virtualcam.c.h
+@@ -169,14 +169,17 @@ static obs_properties_t *virtualcam_properties(void *data)
+ 		CoUninitialize();
+ 	}
+ 
+-	obs_property_t *b = obs_properties_add_list(props, "audio_backend", "Audio Backend", OBS_COMBO_TYPE_LIST,
++	obs_property_t *b = obs_properties_add_list(props, "audio_backend",
++						    obs_module_text("VirtualCam.AudioBackend"), OBS_COMBO_TYPE_LIST,
+ 						    OBS_COMBO_FORMAT_STRING);
+-	obs_property_list_add_string(b, "Auto (WASAPI Low-Latency)", "auto");
+-	obs_property_list_add_string(b, "WASAPI Low-Latency (IAudioClient3 + Event)", "wasapi_low_latency");
++	obs_property_list_add_string(b, obs_module_text("VirtualCam.AudioBackend.Auto"), "auto");
++	obs_property_list_add_string(b, obs_module_text("VirtualCam.AudioBackend.WASAPILowLatency"),
++				     "wasapi_low_latency");
+ 	if (obs_output_get_display_name("asio_output") != NULL) {
+-		obs_property_list_add_string(b, "ASIO (Pro Audio / Virtual Cable)", "asio");
++		obs_property_list_add_string(b, obs_module_text("VirtualCam.AudioBackend.ASIO"), "asio");
+ 	}
+-	obs_property_list_add_string(b, "WASAPI Legacy (100 ms Shared)", "wasapi_legacy");
++	obs_property_list_add_string(b, obs_module_text("VirtualCam.AudioBackend.WASAPILegacy"),
++				     "wasapi_legacy");
+ 	return props;
+ }
+ 
+diff --git a/plugins/win-wasapi/data/locale/zh-CN.ini b/plugins/win-wasapi/data/locale/zh-CN.ini
+index a7d7d4e2..291a7a63 100644
+--- a/plugins/win-wasapi/data/locale/zh-CN.ini
++++ b/plugins/win-wasapi/data/locale/zh-CN.ini
+@@ -9,3 +9,4 @@ Priority="窗口匹配优先级"
+ Priority.Title="窗口标题必须匹配"
+ Priority.Class="匹配标题，否则查找相同类型的窗口"
+ Priority.Exe="匹配标题，否则查找相同可执行程序的窗口"
++UseExclusiveMode="使用独占模式（低延迟）"
